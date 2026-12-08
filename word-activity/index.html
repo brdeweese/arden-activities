@@ -1279,9 +1279,9 @@ function confetti(){
 const CHECK='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderTask(){
  const P=$('#mp');
- if(phase==='final'){const o=ver==='web'?'desk':'web';P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">All ${M.length} missions complete</div><h2>Mission complete!</h2><p>You saved the example document, set up headings and contents, fixed the spacing, added page numbers and a page break, sorted the references, used italics for <i>et al.</i> and checked the word count.</p><p style="margin-top:8px"><b>This was a practice example, not your real assessment.</b> Use the same formatting in your own assessment, and then it will be ready to submit.</p></div></div>${shortcutsHTML()}${chkHTML()}<div class="fbtns" style="margin-top:10px"><button type="button" class="pbtn go" data-other="${o}">Practise again in ${vname(o)}</button><button type="button" class="pbtn" data-restart>Start again in ${vname(ver)}</button></div>`;return}
+ if(phase==='final'){const o=ver==='web'?'desk':'web';const nd=nDone(),left=leftList();if(left.length){P.className='mp';P.innerHTML=`<div class="cele" style="min-height:0"><div class="ctext"><div class="mlab">${nd} of ${M.length} missions complete</div><h2>Finish the remaining missions</h2><p>You have finished ${nd} of ${M.length} missions. Still to do: ${left.map(k=>`<b>Mission ${k+1}</b>`).join(', ')}.</p><p>You can still look at the finished example below, and your shortcut cheat sheet and checklist are underneath.</p></div></div><div class="fbtns" style="margin:10px 0"><button type="button" class="pbtn go" data-gomission="${left[0]}">Go to Mission ${left[0]+1}</button></div>${shortcutsHTML()}${chkHTML()}`;return}P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">All ${M.length} missions complete</div><h2>Mission complete!</h2><p>You saved the example document, set up headings and contents, fixed the spacing, added page numbers and a page break, sorted the references, used italics for <i>et al.</i> and checked the word count.</p><p style="margin-top:8px"><b>This was a practice example, not your real assessment.</b> Use the same formatting in your own assessment, and then it will be ready to submit.</p></div></div>${shortcutsHTML()}${chkHTML()}<div class="fbtns" style="margin-top:10px"><button type="button" class="pbtn go" data-other="${o}">Practise again in ${vname(o)}</button><button type="button" class="pbtn" data-restart>Start again in ${vname(ver)}</button></div>`;return}
  const i=S.mi,m=M[i];
- if(phase==='cele'){const nx=M[i+1];P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">Mission ${i+1} of ${M.length} complete</div><h2>${m.done}!</h2><p>${nx?`Up next: <b>Mission ${i+2}: ${nx.t}</b>`:'That was the last one.'}</p></div><button type="button" class="pbtn go" data-next>${nx?'Next mission':'See your finished example'}</button></div>`;return}
+ if(phase==='cele'){const nx=M[i+1];P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">Mission ${i+1} of ${M.length} complete</div><h2>${m.done}!</h2><p>${nx?`Up next: <b>Mission ${i+2}: ${nx.t}</b>`:(nDone()===M.length?'That was the last one.':`That was the last mission in the list. You have completed ${nDone()} of ${M.length} missions, so you still have ${M.length-nDone()} to finish.`)}</p></div><button type="button" class="pbtn go" data-next>${nx?'Next mission':'See your finished example'}</button></div>`;return}
  const st=stepsOf(),n=st.length,s=st[w.step];
  P.className='mp';
  P.innerHTML=`<div class="mtop"><span class="mlab">Mission ${i+1} of ${M.length}</span><h2>${m.t}</h2></div><p class="mwhy">${m.why}</p><div class="dotask"><div><div class="stepn">Step ${w.step+1} of ${n} &middot; Do this<span class="dots" aria-hidden="true">${st.map((x,j)=>`<i class="${j<w.step?'d':j===w.step?'c':''}"></i>`).join('')}</span></div><p class="say">${T(s)}</p>${s.extra?s.extra(w):''}<div class="fb ${w.fbk}" aria-live="polite">${w.fb}</div></div><div class="tbtns"><button type="button" class="hbtn${w.streak>=2?' pulse':''}" data-hint="1">Hint</button></div></div><details class="howto"${howOpen?' open':''}><summary>How to do this in your own assessment <span>(${vname(ver)})</span></summary>${m[ver]}</details>`;
@@ -1295,6 +1295,8 @@ function verUI(){
  vb.innerHTML=`<span class="vtxt"><span class="vpre">You are practising in </span><span class="vpre2">Practising: </span><b>${ver==='web'?'Word for the web':'desktop Word'}</b><span class="vsub"> ${ver==='web'?'(Word in your web browser)':'(the Word app on your computer)'}</span></span><button type="button" class="vbtn" data-ver="${o}">Switch<span class="vfull"> to ${vname(o)}</span><span class="vshort"> to ${o==='web'?'web':'desktop'}</span></button>`;
 }
 function resetView(){Object.assign(w,{step:0,view:'doc',tab:'Home',menu:null,dlg:null,ctx:null,bsel:null,fly:false,flyMove:false,fb:'',fbk:'',streak:0,cvTop:0,keep:false,focusSel:null});rightOnce();clearHint()}
+const nDone=()=>M.filter((m,k)=>S.done[k]).length;
+const leftList=()=>M.map((m,k)=>k).filter(k=>!S.done[k]);
 function startMission(i){
  clearTimeout(advT);
  if(i>=M.length){showFinal();return}
@@ -1309,14 +1311,14 @@ function missionDone(){
  const D=w.m;D.sel=[];D.all=false;D.selE=null;D.caret=null;D.pick=[];
  w.menu=null;w.dlg=null;w.fly=false;w.flyMove=false;w.bsel=null;if(w.view==='back')w.view='doc';if(w.ctx){w.ctx=null;w.tab='Home'}
  S.done[S.mi]=true;save();phase='cele';rightOnce();clearHint();
- render();renderHead();fireworks(S.mi===M.length-1?6:4);
+ render();renderHead();fireworks(nDone()===M.length?6:4);
  advT=setTimeout(nextMission,3400);
 }
 function nextMission(){clearTimeout(advT);startMission(S.mi+1)}
 function showFinal(){
  clearTimeout(advT);phase='final';S.mi=M.length;save();
  const D=fresh();M.forEach(m=>m.finish(D));w.m=D;resetView();scTab=null;scAnim=true;
- render();renderHead();confetti();setTimeout(()=>fireworks(5),900);toast('All '+M.length+' missions complete. Ready to submit!');
+ render();renderHead();if(nDone()===M.length){confetti();setTimeout(()=>fireworks(5),900);toast('All '+M.length+' missions complete!')}else toast(nDone()+' of '+M.length+' missions complete. Finish the rest to complete the activity.');
 }
 function switchVer(nv,restart){
  if(ver===nv&&!restart)return;ver=nv;S.ver=nv;save();verUI();clearHint();
@@ -1346,6 +1348,7 @@ MP.addEventListener('click',e=>{
  if(e.target.closest('[data-hint]')){showHint(w);return}
  const x=e.target.closest('[data-cmdx]');if(x){fire(w,{kind:'cmd',id:x.dataset.cmdx});return}
  const sct=e.target.closest('[data-sc]');if(sct){scTab=sct.dataset.sc;renderTask();return}
+ const gm=e.target.closest('[data-gomission]');if(gm){startMission(+gm.dataset.gomission);toTop();return}
  if(e.target.closest('[data-next]')){nextMission();toTop();return}
  const o=e.target.closest('[data-other]');if(o){switchVer(o.dataset.other,true);toTop();return}
  if(e.target.closest('[data-restart]')){S.done={};S.fname=null;save();startMission(0);toTop();return}
