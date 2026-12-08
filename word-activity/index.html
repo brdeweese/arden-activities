@@ -509,6 +509,35 @@ html{scroll-padding-top:0}
 .pchk .chk input{accent-color:var(--ok)}
 .pchk .chk input:checked+span{text-decoration-color:var(--ok)}
 .pchk .dates{max-width:640px}
+/* ---- Phone fixes (Arden Activities) ---- */
+/* Start screen: centre when it fits, start at the top when it does not, so the heading is never cut off. */
+.start{align-items:flex-start;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.scard{margin:auto 0}
+/* Mission intro text: tap "Read more" to see all of it. */
+.mwhy.open{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.mmore{display:inline-flex;align-items:center;gap:4px;margin:-2px 0 8px;padding:6px 12px;min-height:36px;border:1px solid var(--instrb,var(--line));border-radius:999px;background:var(--paper);color:var(--blue);font-size:14px;font-weight:700}
+.mmore[hidden]{display:none}
+/* Sideways scroll cues for the ribbon, the tab row and the web ribbon. */
+.scw{position:relative;min-width:0}
+.scw.t{display:flex;flex:1 1 auto;align-self:stretch;align-items:flex-end}
+.scw.t>.tabs{flex:1 1 auto}
+.scue{position:absolute;top:0;bottom:0;z-index:5;display:flex;align-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.scue.on{opacity:1}
+.scue.r{right:0;justify-content:flex-end;padding-right:3px}
+.scue.l{left:0;justify-content:flex-start;padding-left:3px}
+.scw.r1>.scue.r{right:6px}.scw.r1>.scue.l{left:6px}
+.scw.r2>.scue.r{right:8px}.scw.r2>.scue.l{left:8px}
+.scue::before{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
+.scue.r::before{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff 75%);border-radius:0 8px 8px 0}
+.scue.l::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff 75%);border-radius:8px 0 0 8px}
+.scw.t>.scue::before{width:44px}
+.scue b{position:relative;width:32px;height:32px;border-radius:50%;background:#185abd;color:#fff;display:grid;place-items:center;font-size:22px;line-height:1;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.scue.on b{pointer-events:auto;cursor:pointer}
+.scw.t .scue b{width:26px;height:26px;font-size:18px}
+.scue.r.nudge b{animation:scnudge 1.2s ease-in-out 3}
+@keyframes scnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+.swtip{margin:6px 8px 0;font-size:13.5px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px}
+@media(prefers-reduced-motion:reduce){.scue.r.nudge b{animation:none}}
 </style>
 </head>
 <body>
@@ -1367,6 +1396,75 @@ if(S.ver){ST.hidden=true;startMission(Math.min(S.mi||0,M.length))}else{ST.hidden
 toTop();
 window.__wt={w,M,stepNow,hintTarget,ver:()=>ver,start:startMission,S:()=>S,phase:()=>phase,BODY1,next:nextMission};
 }
+</script>
+<script>
+/* Phone fixes (Arden Activities): start screen at the top, "Read more" on mission text, sideways scroll cues. */
+(function(){
+  var ST=document.getElementById('start');
+  if(ST){ST.scrollTop=0;new MutationObserver(function(){if(!ST.hidden)ST.scrollTop=0}).observe(ST,{attributes:true,attributeFilter:['hidden']});}
+
+  /* Mission intro text */
+  var MP=document.getElementById('mp'), openFor=null;
+  function fixMission(){
+    var p=MP.querySelector('.mwhy'); if(!p||p.dataset.mm) return; p.dataset.mm='1';
+    var key=(MP.querySelector('.mtop h2')||{}).textContent||'';
+    var b=document.createElement('button'); b.type='button'; b.className='mmore'; b.hidden=true;
+    p.insertAdjacentElement('afterend',b);
+    function set(open){p.classList.toggle('open',open);b.textContent=open?'Show less ▴':'Read more ▾';b.setAttribute('aria-expanded',open)}
+    set(openFor===key);
+    b.onclick=function(){var o=!p.classList.contains('open');openFor=o?key:null;set(o)};
+    p.onclick=function(){if(!b.hidden&&!p.classList.contains('open'))b.click()};
+    requestAnimationFrame(function(){
+      var was=p.classList.contains('open'); p.classList.remove('open');
+      var cut=p.scrollHeight>p.clientHeight+2; p.classList.toggle('open',was);
+      b.hidden=!cut&&!was;
+    });
+  }
+  if(MP){new MutationObserver(fixMission).observe(MP,{childList:true,subtree:true});fixMission();}
+
+  /* Scroll cues */
+  var WIN=document.getElementById('win'), tipDone=false;
+  try{tipDone=localStorage.getItem('arden-swipe-tip')==='1'}catch(e){}
+  function upd(el,w){
+    var max=el.scrollWidth-el.clientWidth, r=w.querySelector('.scue.r'), l=w.querySelector('.scue.l');
+    r.classList.toggle('on',max>4&&el.scrollLeft<max-4);
+    l.classList.toggle('on',max>4&&el.scrollLeft>4);
+    return max>4;
+  }
+  function cue(side,el){
+    var c=document.createElement('div'); c.className='scue '+side; c.setAttribute('aria-hidden','true');
+    var b=document.createElement('b'); b.textContent=side==='r'?'›':'‹'; c.appendChild(b);
+    b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();el.scrollBy({left:(side==='r'?1:-1)*Math.max(120,el.clientWidth*.7),behavior:'smooth'})});
+    return c;
+  }
+  function showTip(w){
+    if(tipDone||document.querySelector('.swtip')) return;
+    var t=document.createElement('p'); t.className='swtip';
+    t.innerHTML='<span aria-hidden="true">↔</span> Swipe the ribbon sideways, or tap the blue arrow, to see more buttons.';
+    w.insertAdjacentElement('afterend',t);
+  }
+  function hideTip(){
+    if(tipDone) return; tipDone=true;
+    try{localStorage.setItem('arden-swipe-tip','1')}catch(e){}
+    document.querySelectorAll('.swtip').forEach(function(t){t.remove()});
+  }
+  function fixScroll(){
+    if(!WIN) return;
+    WIN.querySelectorAll('.tabs,.rib,.wrib').forEach(function(el){
+      if(el.dataset.scw) return; el.dataset.scw='1';
+      var w=document.createElement('div');
+      w.className='scw '+(el.classList.contains('tabs')?'t':el.classList.contains('rib')?'r1':'r2');
+      el.parentNode.insertBefore(w,el); w.appendChild(el);
+      w.appendChild(cue('l',el)); w.appendChild(cue('r',el));
+      el.addEventListener('scroll',function(){upd(el,w);if(el.scrollLeft>20&&!el.classList.contains('tabs'))hideTip()},{passive:true});
+      requestAnimationFrame(function(){
+        if(upd(el,w)&&!el.classList.contains('tabs')&&!tipDone){w.querySelector('.scue.r').classList.add('nudge');showTip(w)}
+      });
+    });
+  }
+  if(WIN){new MutationObserver(fixScroll).observe(WIN,{childList:true,subtree:true});fixScroll();}
+  window.addEventListener('resize',function(){document.querySelectorAll('.scw').forEach(function(w){var el=w.firstElementChild;if(el)upd(el,w)})});
+})();
 </script>
 </body>
 </html>
