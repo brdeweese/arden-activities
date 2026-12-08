@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word for Your Portfolio</title>
+<meta name="claude:search" content="An interactive, hands-on Microsoft Word tutorial for university students writing a report or portfolio. Learners work inside realistic mock-ups of Word for the web and desktop Word, clicking real-looking ribbon buttons, menus and dialogs and fixing one badly formatted sample portfolio (reflective diary, mini-research project and reference list) across nine missions: saving to a class folder, heading styles, table of contents, double spacing, page numbers, a page break, sorting references with a hanging indent, italic et al. and a word count. Students choose web or desktop Word first, missions replace each other at the top of the page, hints point at the right button and fireworks mark each completed mission. Works on phones.">
+<style>
+/* VOICE everyday learning: friendly, hands-on, game-like but tidy
+   IDEA the page is a set of practice Word windows: real ribbons, menus, dialogs and a status bar
+   PICTURE each mission opens with a full Word window the student works in
+   COLOUR Word blue leads, white paper, highlighter yellow accent, green for done; a light blue wash when stuck
+   TYPE Segoe UI everywhere (Word's own UI face; a system font so it works offline)
+   LAYOUT start screen picks the version; then one screen: mission dots, the mission box (replaced each time), the version bar and one Word window holding the same document throughout */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2f1,#141414);--paper:light-dark(#ffffff,#232323);--ink:light-dark(#1b1a19,#f0f0f0);--soft:light-dark(#605e5c,#b8b8b8);--line:light-dark(#d6d4d2,#3d3d3d);--blue:light-dark(#185abd,#6aa3ff);--deep:#103f91;--hl:#ffe14d;--hlink:#3b3000;--ok:light-dark(#107c41,#5fd38d);--bad:light-dark(#c42b1c,#ff8b7d);--tint:light-dark(#e8f0fc,#1a2740);--stuck:light-dark(#dcebff,#16263f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;transition:background-color 1.2s}
+body.stuck{background:var(--stuck)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800}
+h3{font-size:17px;font-weight:700}
+p{margin:.5em 0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f2b600;outline-offset:2px}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--deep);color:#fff}
+.topgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.top p{color:#dfe8f7;max-width:64ch}
+.meter{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:14px 16px}
+.meter b{font-size:34px;line-height:1}
+.bar{height:12px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--hl);transition:width .5s}
+.meter small{color:#dfe8f7}
+.reset{background:none;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:6px 10px;font-size:14px;color:#fff;margin-top:8px;min-height:36px}
+.sbar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.sin{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px);display:flex;gap:12px;align-items:center}
+.vsw{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.vsw button{border:0;background:none;border-radius:999px;padding:7px 14px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
+.vsw button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px}
+.chips a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+.chips a.done{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+
+.mission{border-bottom:1px solid var(--line)}
+.mhead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--blue);color:var(--paper);font-weight:800;margin-right:10px;vertical-align:middle}
+.badge{font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--soft);white-space:nowrap}
+.badge.done{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.why{background:var(--hl);color:var(--hlink);padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px 10px 0 0;padding:12px 14px;margin-top:16px}
+.task.tdone{border-left-color:var(--ok)}
+.stepn{font-size:13px;color:var(--soft);font-weight:600}
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--ok)}
+.dots i.c{background:var(--blue)}
+.say{font-size:16px;margin:2px 0 0}
+.fb{font-size:14px;color:var(--soft);min-height:1.4em;margin-top:4px}
+.fb.no{color:var(--bad)}
+.fb.yes{color:var(--ok);font-weight:600}
+.hbtn,.pbtn{border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:8px;padding:8px 14px;min-height:44px;font-weight:700;white-space:nowrap}
+.hbtn.pulse{background:var(--hl);color:var(--hlink);border-color:#c79c00}
+.task input.ans{font-size:16px;width:7em;padding:7px;border:1px solid var(--soft);border-radius:6px;background:var(--paper);color:var(--ink);margin:6px 6px 0 0}
+.xl{border:0;background:none;color:var(--blue);text-decoration:underline;padding:4px 0;font-size:14px}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.col h3{margin-bottom:6px}
+.col ol{margin:6px 0;padding-left:1.3em}
+.col li{margin:5px 0}
+kbd{font:600 13px/1 "Segoe UI",system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--paper);white-space:nowrap}
+.path{font-weight:600;color:var(--blue)}
+.quiz p{font-weight:600;margin-top:0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px;font-size:15px}
+.opt:hover{border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.qfb{font-size:15px;margin-top:8px;min-height:1.5em}
+/* ===== Word window: always light, like default Word ===== */
+.win{color-scheme:light;position:relative;background:#f3f3f3;color:#242424;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.3;border:1px solid #d1d1d1;border-top:0;border-radius:0 0 10px 10px;overflow:hidden;outline:none;user-select:none}
+.win button{color:#242424}
+.ic{display:block;flex:none}
+.car{flex:none}
+.ttl{display:flex;align-items:center;gap:10px;height:46px;padding:0 10px;white-space:nowrap}
+.wl{width:24px;height:24px;flex:none}
+.tsp{flex:1 1 0}
+.srch{flex:0 1 480px;height:32px;border:1px solid #d1d1d1;border-radius:4px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;color:#616161;font-size:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.web .srch{border-radius:6px;height:38px}
+.tb0{border:0;background:none;border-radius:4px;height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 4px}
+.tb0:hover,.lg:hover,.sm:hover,.tabbtn:hover,.mi:hover,.sgal button:hover{background:#e6e6e6}
+.atog{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0 2px;height:32px;font-size:13px;color:#424242}
+.sw{width:40px;height:20px;border-radius:10px;border:1px solid #616161;position:relative;background:#fff}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#616161;transition:left .15s}
+.atog[aria-pressed=true] .sw{background:#185abd;border-color:#185abd}
+.atog[aria-pressed=true] .sw::after{left:23px;background:#fff}
+.av{width:30px;height:30px;border-radius:50%;background:#c7d7ef;display:grid;place-items:center;flex:none}
+.wctl{display:flex;gap:22px;padding:0 8px;color:#424242;font-size:15px}
+.tabrow{display:flex;align-items:flex-end;gap:2px;padding:0 8px;height:40px}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.tabbtn{flex:none;border:0;background:none;height:36px;padding:0 11px;font-size:15px;position:relative;border-radius:4px 4px 0 0;white-space:nowrap}
+.tabbtn[aria-selected=true]{font-weight:600}
+.tabbtn[aria-selected=true]::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:3px;border-radius:2px;background:#185abd}
+.web .tabbtn[aria-selected=true]::after{background:#4f52b2}
+.tabbtn.ctx{color:#185abd}
+.trt{display:flex;gap:8px;align-items:center;padding-bottom:4px;flex:none}
+.pill{border:1px solid #d1d1d1;background:#fff;border-radius:4px;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.share{background:#185abd;border-color:#185abd;color:#fff!important}
+.web .share{background:#4f52b2;border-color:#4f52b2}
+/* classic ribbon (desktop) */
+.rib{display:flex;align-items:stretch;background:#fff;margin:0 6px;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.1);height:136px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:4px 0 0}
+.grp{flex:none;display:flex;flex-direction:column;padding:0 5px;border-right:1px solid #e0e0e0;margin:2px 0 6px}
+.gi{display:flex;gap:2px;flex:1;align-items:flex-start}
+.gl{position:relative;font-size:12px;color:#424242;text-align:center;padding:0 18px;height:18px;line-height:18px;white-space:nowrap}
+.lnch{position:absolute;right:0;top:1px;border:0;background:none;width:16px;height:16px;padding:0;display:grid;place-items:center;border-radius:2px}
+.lnch:hover{background:#e6e6e6}
+.lg{border:0;background:none;border-radius:4px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 5px 2px;min-width:50px;height:106px;font-size:13px;text-align:center;line-height:1.25;white-space:nowrap}
+.lg .ic{margin:3px 0 3px}
+.lg.on{background:#e0e0e0;box-shadow:inset 0 0 0 1px #c8c8c8}
+.col3{display:flex;flex-direction:column;gap:1px;padding-top:1px}
+.rw{display:flex;align-items:center;gap:1px;height:33px}
+.col3>.sm{height:33px;justify-content:flex-start}
+.sm{border:0;background:none;border-radius:3px;height:28px;min-width:28px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;font-size:13.5px;white-space:nowrap}
+.sm.on{background:#e0e0e0;box-shadow:inset 0 0 0 1px #c8c8c8}
+.dis,.dis span{color:#a6a6a6!important;cursor:default}
+.dis .ic{opacity:.4}
+.split{display:inline-flex;align-items:center}
+.split .dd{border:0;background:none;height:28px;width:14px;padding:0;display:grid;place-items:center;border-radius:3px}
+.split .dd:hover{background:#e6e6e6}
+.sel{height:26px;border:1px solid #c8c6c4;border-radius:3px;background:#fff;display:inline-flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px 0 6px;font-size:14px;margin-right:3px}
+.pgrid{display:grid;grid-template-columns:auto auto;column-gap:14px;align-content:start;padding-top:2px}
+.slbl{font-size:13.5px;color:#242424;padding:3px 2px 2px}
+.spin{display:grid;grid-template-columns:18px 48px 108px;align-items:center;gap:4px;height:36px;font-size:13.5px}
+.spn{display:flex;align-items:stretch;height:28px;border:1px solid #8a8886;border-radius:3px;background:#fff;overflow:hidden}
+.spn input{width:100%;border:0;font:13.5px "Segoe UI",sans-serif;padding:0 6px;color:#242424;background:#fff;outline:none}
+.ar{display:flex;flex-direction:column;width:16px;flex:none}
+.ar button{border:0;background:none;flex:1;padding:0;font-size:9px;line-height:1;color:#424242}
+.ar button:hover{background:#e6e6e6}
+.chk2{display:flex;align-items:center;gap:8px;height:33px;font-size:13.5px}
+.chk2 i{width:14px;height:14px;border:1px solid #616161;border-radius:2px;display:inline-block}
+.sgal{display:flex;align-items:stretch;border:1px solid #c8c6c4;margin:2px 4px;height:96px}
+.sgal button{border:0;background:#fff;width:108px;text-align:left;padding:6px 6px;font-size:7px;line-height:1.3;border-right:1px solid #eee;overflow:hidden;color:#444}
+.sgal button b{display:block;font-size:12px;font-weight:400;margin-bottom:3px}
+.sgal button i{display:block;font-style:normal;font-size:9px;color:#2b6cb0;margin-bottom:2px}
+.sgal .gm{width:34px;display:grid;place-items:center;border-left:1px solid #c8c6c4;background:#fff}
+/* simplified ribbon (web) */
+.wrib{display:flex;align-items:center;gap:2px;background:#fff;margin:0 8px;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.1);height:50px;padding:0 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.wrib .sm{height:36px;min-width:34px;padding:0 6px;font-size:15px}
+.wrib .split .dd{height:36px;width:20px}
+.wrib .sel{height:36px;font-size:15px;border-radius:4px;padding:0 6px 0 8px;margin:0 2px}
+.wsep{width:1px;height:28px;background:#e0e0e0;margin:0 6px;flex:none}
+.wspin{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:0 4px;white-space:nowrap}
+.wspin .spn{width:108px;height:36px;border-radius:4px;border-color:#d1d1d1}
+.wspin .spn input{font-size:15px}
+/* page area */
+.cv{height:340px;overflow:auto;padding:22px 16px;display:flex;gap:22px;justify-content:center;align-items:flex-start;background:#f3f3f3;position:relative;user-select:text}
+.web .cv{background:#f5f5f5}
+.sheet{background:#fff;width:min(560px,100%);flex:0 1 560px;min-height:430px;box-shadow:0 0 0 1px #d1d1d1,0 2px 6px rgba(0,0,0,.1);padding:46px 56px 54px;font-family:Aptos,Calibri,"Segoe UI",sans-serif;font-size:14.5px;line-height:1.45;color:#000;position:relative}
+.sheet.half{flex-basis:390px;width:min(390px,100%);padding:34px 36px 50px}
+.sheet p{margin:0 0 8px}
+.dl{border:1px dashed transparent;border-radius:2px;margin:0 -4px 6px;padding:0 4px;cursor:text}
+.dl:hover{border-color:#e0e0e0}
+.dl.cur{border-color:#9db9e8;background:#f2f7fe}
+.h1{font-family:"Aptos Display",Aptos,Calibri,sans-serif;font-size:21px;color:#0f4761;line-height:1.2;margin-top:6px}
+.h2{font-family:"Aptos Display",Aptos,Calibri,sans-serif;font-size:17px;color:#0f4761;line-height:1.2}
+.ttlst{font-family:"Aptos Display",Aptos,Calibri,sans-serif;font-size:30px;line-height:1.1}
+.b{font-weight:700}
+.typ{font:inherit;color:inherit;border:0;border-bottom:2px dotted #185abd;background:#fffbe0;width:100%;padding:2px;outline:none}
+.typ:focus{background:#fff6c2}
+.selbg{background:#c7e0f4}
+.toc{border:1px solid #e0e0e0;padding:6px 10px;margin-bottom:12px;font-size:13px}
+.toc .tt{font-family:"Aptos Display",Aptos,sans-serif;color:#0f4761;font-size:17px;margin-bottom:4px}
+.toc div.r{display:flex;gap:4px}
+.toc div.r span:nth-child(2){flex:1;border-bottom:1px dotted #616161;transform:translateY(-4px)}
+.toc .l2{padding-left:16px}
+.ftr{position:absolute;left:0;right:0;bottom:0;height:44px;padding:0 36px;display:flex;align-items:center;font-size:13px}
+.ftr.ed{border-top:1px dashed #185abd}
+.ftr.ed::before{content:"Footer";position:absolute;left:8px;top:-10px;background:#e8f0fc;color:#185abd;font-size:11px;padding:0 6px;border:1px solid #185abd;border-radius:2px}
+.ftr.tp{top:0;bottom:auto}
+.ftr.tp.ed{border-top:0;border-bottom:1px dashed #185abd}
+.ftr.tp.ed::before{content:"Header";top:auto;bottom:-10px}
+.pgn{flex:1}
+.ref{font-size:13.5px;margin:0 0 8px;padding:1px 3px;border-radius:2px;cursor:text}
+.ref.hang{padding-left:calc(1.27cm + 3px);text-indent:-1.27cm}
+.pbm{font-size:11px;color:#185abd;text-align:center;border-top:1px dotted #185abd;margin:10px 0 0;padding-top:2px}
+.tok{cursor:text;border-radius:2px}
+.tok.pk{background:#c7e0f4}
+.tok.it{font-style:italic}
+.side{flex:0 1 330px;background:#fff;border:1px solid #d1d1d1;border-left:5px solid #185abd;border-radius:6px;padding:14px 16px;font-family:"Segoe UI",sans-serif;font-size:14px;line-height:1.45;user-select:none}
+.side b.k{display:inline-block;background:#ffe14d;color:#3b3000;font-size:12px;padding:1px 6px;border-radius:3px;margin-bottom:6px}
+.side h4{margin:0 0 4px;font-size:16px}
+.stat{display:flex;align-items:center;gap:16px;height:26px;padding:0 10px;font-size:12px;color:#424242;background:#f3f3f3;border-top:1px solid #e0e0e0;white-space:nowrap;overflow:hidden}
+.stat b{font-weight:400;background:#ffe14d;color:#3b3000;padding:0 4px;border-radius:2px}
+.stat .rt{margin-left:auto;display:flex;gap:12px;align-items:center}
+.zm{width:90px;height:2px;background:#8a8886;position:relative}
+.zm::after{content:"";position:absolute;left:50%;top:-5px;width:4px;height:12px;background:#424242;border-radius:2px}
+/* menus + dialogs */
+.menu{position:absolute;z-index:8;background:#fff;border:1px solid #d1d1d1;border-radius:6px;box-shadow:0 8px 16px rgba(0,0,0,.18);padding:4px;min-width:210px;max-width:min(360px,94%);font-size:14px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 10px;border-radius:4px;white-space:nowrap}
+.mi.chkd{font-weight:600}
+.mi.chkd::after{content:"✓";margin-left:auto;color:#185abd}
+.mi.dis{pointer-events:none}
+.mh{font-size:13px;color:#242424;padding:8px 10px 4px;font-weight:600}
+.msep{height:1px;background:#e0e0e0;margin:4px 0}
+.mrow{display:flex;align-items:center;gap:10px;padding:5px 10px}
+.mrow .spn{width:100px;height:30px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}
+.gal .mi{flex-direction:column;align-items:stretch;border:1px solid #e0e0e0;padding:6px;white-space:normal;font-size:12px;text-align:center}
+.sty .mi{border:1px solid #e0e0e0;margin-bottom:3px}
+.thumb{height:62px;border:1px solid #c8c6c4;background:#fff;position:relative}
+.thumb i{position:absolute;width:12px;height:7px;background:#185abd}
+.dlgbg{position:absolute;inset:0;background:rgba(255,255,255,.55);z-index:9;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
+.dlg{background:#fff;border:1px solid #c8c6c4;box-shadow:0 12px 28px rgba(0,0,0,.25);border-radius:8px;width:min(460px,100%);font-size:13px;margin:auto}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:14px;color:#616161}
+.dh span{display:flex;gap:18px;font-size:16px}
+.dtabs{display:flex;gap:2px;padding:0 12px}
+.dtabs span{padding:6px 12px;border:1px solid #d1d1d1;border-bottom:0;border-radius:3px 3px 0 0;background:#f5f5f5}
+.dtabs span.on{background:#fff;position:relative;top:1px}
+.dbody{border:1px solid #d1d1d1;margin:0 12px;padding:6px 12px 10px}
+.dsec{display:flex;align-items:center;gap:8px;margin:8px 0 6px;color:#242424}
+.dsec::after{content:"";flex:1;height:1px;background:#e0e0e0}
+.dg{display:grid;grid-template-columns:76px 96px 1fr 124px 80px;gap:6px 8px;align-items:center;padding-left:14px}
+.dg2{display:grid;grid-template-columns:76px 170px;gap:6px 8px;align-items:center;padding-left:14px}
+.dlg select,.dlg .dsp{font:13px "Segoe UI",sans-serif;height:26px;border:1px solid #8a8886;border-radius:2px;background:#fff;color:#242424;padding:0 4px;width:100%}
+.dsp{display:flex;align-items:center;padding:0!important;overflow:hidden}
+.dsp input{border:0;width:100%;height:100%;font:13px "Segoe UI",sans-serif;padding:0 4px;outline:none;background:#fff;color:#242424}
+.dsp .ar{width:14px}
+.dck{display:flex;gap:6px;align-items:center;padding:4px 0 0 14px;color:#242424}
+.dck i{width:13px;height:13px;border:1px solid #616161;border-radius:2px;display:inline-block}
+.dck.dis i{border-color:#bbb}
+.prev{border:1px solid #616161;height:96px;margin:4px 0 0 14px;padding:6px 14px;overflow:hidden;font-size:6.5px;line-height:1.5;color:#b7a9a9}
+.prev .s{color:#222}
+.dft{display:flex;gap:10px;padding:12px;align-items:center}
+.dbtn{min-width:84px;height:30px;border:1px solid #8a8886;background:#fff;border-radius:4px;padding:0 10px}
+.dbtn.pri{border:2px solid #185abd}
+.dbtn.blue{background:#185abd;border-color:#185abd;color:#fff!important}
+.webdlg{width:min(620px,100%);border-radius:8px}
+.webdlg h5{margin:0;padding:18px 22px 6px;font-size:22px;font-weight:600;color:#4f52b2;display:flex;justify-content:space-between}
+.wd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 30px;padding:6px 22px}
+.wd b{display:block;font-size:14px;margin:8px 0 6px}
+.wr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0 6px 8px;font-size:14px}
+.webdlg select,.webdlg .dsp{height:32px;font-size:14px;border-radius:4px}
+.webdlg .dsp input{font-size:14px}
+.wft{display:flex;justify-content:space-between;padding:14px 22px 18px;gap:10px}
+.wft .dbtn{height:36px;font-size:15px;min-width:100px}
+.wft .ok{background:#4f52b2;border-color:#4f52b2;color:#fff!important;font-weight:600}
+.wc table{width:100%;border-collapse:collapse}
+.wc td{padding:3px 2px}
+.wc td:last-child{text-align:right}
+/* backstage + OneDrive */
+.bs{display:grid;grid-template-columns:190px minmax(0,1fr);height:436px;background:#fff}
+.bsn{background:#185abd;display:flex;flex-direction:column;padding:8px 0;overflow:auto}
+.web .bsn{background:#f5f5f5;border-right:1px solid #e0e0e0}
+.bsn button{border:0;background:none;color:#fff!important;text-align:left;padding:9px 20px;font-size:14px}
+.web .bsn button{color:#242424!important}
+.bsn button:hover,.bsn button.on{background:rgba(255,255,255,.18)}
+.web .bsn button:hover,.web .bsn button.on{background:#e6e6e6}
+.bsc{padding:20px 24px;overflow:auto;font-size:14px}
+.bsc h3{font-size:28px;font-weight:300;letter-spacing:0;margin-bottom:14px}
+.locs{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px}
+.loc{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:4px;font-size:14px}
+.loc:hover,.loc.on{background:#e8f0fc}
+.fld{display:flex;gap:8px;align-items:center;border:0;background:none;padding:7px 8px;width:100%;text-align:left;border-radius:3px;font-size:14px}
+.fld:hover{background:#f0f0f0}
+.fin{font:14px "Segoe UI",sans-serif;height:30px;border:1px solid #8a8886;border-radius:2px;padding:0 6px;width:100%;color:#242424;background:#fff}
+.lnk{border:0;background:none;color:#185abd!important;padding:4px 0;text-decoration:underline;display:inline-flex;gap:6px;align-items:center}
+.od{height:436px;background:#fff;display:grid;grid-template-columns:180px minmax(0,1fr)}
+.odn{border-right:1px solid #e0e0e0;padding:12px 8px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.odn span{padding:7px 10px;border-radius:4px}
+.odn span.on{background:#ebf3fc;font-weight:600}
+.odm{padding:18px 22px;overflow:auto;font-size:14px}
+.addn{background:#185abd;color:#fff!important;border:0;border-radius:4px;height:32px;padding:0 14px;font-weight:600}
+.odtop{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;background:#fff;border-bottom:1px solid #e0e0e0;font-size:16px;font-weight:600}
+/* hint arrow */
+.harrow{position:absolute;z-index:60;pointer-events:none;width:44px;height:58px;margin-left:-22px;animation:bob .8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.harrow.up svg{transform:rotate(180deg)}
+@keyframes bob{from{translate:0 -6px}to{translate:0 4px}}
+.hring{box-shadow:0 0 0 3px #ffb900,0 0 0 6px rgba(255,185,0,.35)!important;border-radius:4px}
+/* checklist */
+.final{background:var(--deep);color:#fff}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.final p{color:#dfe8f7}
+.chk{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:6px}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.07);cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--hl)}
+.chk input:checked+span{text-decoration:line-through;text-decoration-color:var(--hl);opacity:.8}
+.dates{background:var(--hl);color:var(--hlink);border-radius:10px;padding:16px 18px}
+.dates b{font-size:20px;display:block}
+.final table{border-collapse:collapse;width:100%;font-size:15px}
+.final th,.final td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.2)}
+.final th{font-size:14px;color:#dfe8f7}
+.final kbd{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+footer{font-size:14px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140px);background:var(--ok);color:var(--paper);font-weight:700;padding:12px 22px;border-radius:999px;transition:transform .35s;z-index:80;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+
+.wrib>:not(.tsp),.split>*,.trt>*{flex-shrink:0}
+/* ===== round 3: one mission at a time, clear instructions, version bar, phone ===== */
+:root{--instr:light-dark(#fff4c2,#3a3012);--instrb:light-dark(#d9a400,#a88300);--webc:#4f52b2;--deskc:#185abd}
+.hiw{margin:14px 0;padding-left:1.4em;color:#fff;display:grid;gap:6px;max-width:62ch}
+.hiw li::marker{font-weight:800;color:var(--hl)}
+.vlab{font-size:13px;font-weight:600;color:var(--soft);padding:0 6px 0 10px;align-self:center;white-space:nowrap}
+.vsw .short{display:none}
+.vsw button[data-ver=web][aria-pressed=true]{background:var(--webc);color:#fff}
+.vsw button[data-ver=desk][aria-pressed=true]{background:var(--deskc);color:#fff}
+.chips a.cur{outline:2px solid var(--blue);outline-offset:1px;font-weight:700}
+.mission{border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
+.mission.open{background:var(--paper);background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.mh2{margin:0;font-size:inherit;letter-spacing:0}
+.mtog{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:16px 0;text-align:left;min-height:64px;color:var(--ink)}
+.mtog .num{margin:0;flex:none}
+.mt{flex:1;font-size:clamp(19px,2.6vw,27px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.mtog .badge{flex:none}
+.mchev{flex:none;transition:transform .25s;color:var(--soft)}
+.mission.open .mchev{transform:rotate(180deg)}
+.mbody{padding-bottom:clamp(24px,3.5vw,44px)}
+.whyp{margin:0 0 4px}
+.task{background:var(--instr);border:2px solid var(--instrb);border-bottom:0;border-radius:12px 12px 0 0;padding:14px 16px;margin-top:12px}
+.task.tdone{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+.stepn{font-size:13px;color:var(--ink);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.say{font-size:clamp(17px,2vw,19px);line-height:1.45;margin:4px 0 0;font-weight:500}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{font-size:16px;padding:8px 22px}
+.verbar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 14px;color:#fff;border:2px solid;border-bottom:0}
+.verbar.web{background:var(--webc);border-color:var(--webc)}
+.verbar.desk{background:var(--deskc);border-color:var(--deskc)}
+.verbar .vtxt{flex:1 1 300px;font-size:15px}
+.verbar b{font-size:17px}
+.vsub{opacity:.9;font-size:14px}
+.vbtn{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600;font-size:14px;white-space:nowrap}
+.vbtn:hover{background:rgba(255,255,255,.15)}
+.win{border:2px solid;border-top:0}
+.win.web{border-color:var(--webc)}
+.win.desk{border-color:var(--deskc)}
+.quiz{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px;max-width:760px}
+.quiz h3{font-size:16px;margin-bottom:8px;color:var(--blue)}
+.quiz.qnext{border:2px solid var(--instrb);box-shadow:0 0 0 4px color-mix(in srgb,var(--hl) 45%,transparent)}
+.howh{margin:26px 0 0;font-size:17px}
+.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:10px}
+.how .col.cur{order:-1;border:2px solid var(--blue)}
+.how .col:not(.cur){opacity:.85}
+.here{display:none;font-size:12px;font-weight:700;background:var(--blue);color:var(--paper);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.how .col.cur .here{display:inline-block}
+.dg3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);gap:4px 12px;padding-left:14px;align-items:end}
+.dg3 .ip{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:6px;margin-bottom:6px}
+.dg3 .st{display:grid;gap:3px;margin-bottom:6px}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .sbar{position:sticky}.sin{flex-wrap:nowrap;gap:8px;padding:6px 10px}.vlab{display:none}.vsw .full{display:none}.vsw .short{display:inline}.vsw button{padding:6px 12px}
+ .chips a{padding:6px 10px}
+ .mtog{gap:10px;padding:12px 0}.mtog .num{width:32px;height:32px}.mtog .badge{font-size:12px;padding:4px 8px}
+ .task{padding:12px}.tbtns .hbtn,.tbtns .pbtn{flex:1}
+ .verbar{padding:8px 10px}.vsub{display:block}.vbtn{width:100%}
+ .cv{flex-direction:column;align-items:stretch;height:360px;padding:12px 8px}.sheet,.sheet.half{width:100%;flex:none;min-height:0;padding:22px 18px 52px}
+ .side{display:block;order:-1;flex:none;padding:10px 12px}
+ .dg3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-left:0}.dg3 .dcolA{grid-column:1/-1}
+ .dg2{grid-template-columns:90px minmax(0,1fr);padding-left:0}
+ .quiz{padding:14px}
+}
+@media(pointer:coarse){
+ .wrib .sm,.wrib .sel{height:42px}.wrib .split .dd{height:42px;width:24px}.wrib{height:56px}
+ .tabbtn{height:40px}.mi{padding:11px 12px}.pill{height:36px}
+ .rib .sm{height:32px;min-width:32px}.ar button{min-height:14px}.ar{width:22px}.dsp .ar{width:20px}
+ .tok{padding:2px 1px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.how .quiz{grid-column:1/-1}}
+@media(max-width:760px){.topgrid,.final .wrap{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.srch,.wctl,.hide-s{display:none}.side{display:none}.sheet{padding:30px 26px 50px}.bs{grid-template-columns:minmax(0,1fr);height:auto;min-height:300px}.bsn{flex-direction:row;overflow-x:auto}.bsn button{flex:none}.locs{grid-template-columns:minmax(0,1fr)}.od{grid-template-columns:minmax(0,1fr)}.odn{display:none}.task{grid-template-columns:minmax(0,1fr)}.dg{grid-template-columns:70px minmax(0,1fr)}.wd{grid-template-columns:minmax(0,1fr)}.trt .pill:not(.share){display:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid rgba(255,255,255,.2)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0!important;padding:3px 0}.stack td::before{content:attr(data-l);color:#dfe8f7}}
+/* ===== round 4: one document to fix, mission panel pinned on top ===== */
+html{scroll-padding-top:0}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;padding:6px max(1.6vw,8px) 10px}
+.apphd{display:flex;align-items:center;gap:10px;padding:2px 0 8px;flex:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}
+.brand .wl{width:26px;height:26px}
+.mdots{display:flex;gap:5px;flex:1;justify-content:center;overflow-x:auto;padding:2px;scrollbar-width:none}
+.mdots button{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:13px;padding:0}
+.mdots button.done{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.mdots button.cur{background:var(--blue);border-color:var(--blue);color:var(--paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}
+.hact{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.hact a,.hact button{font-size:14px;font-weight:600;color:var(--blue);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none}
+.mp{flex:none;background:var(--instr);border:2px solid var(--instrb);border-bottom:0;border-radius:12px 12px 0 0;padding:10px 14px 12px}
+.mtop{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.mlab{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+.mp h2{font-size:clamp(20px,2.5vw,26px);letter-spacing:-.01em}
+.mwhy{font-size:15px;margin:4px 0 8px;color:var(--ink);opacity:.85;max-width:95ch}
+.dotask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;background:var(--paper);border-radius:10px;border-left:6px solid var(--blue);padding:10px 12px}
+.dotask .say{margin-top:2px}
+.ansrow{display:flex;gap:8px;align-items:center;margin-top:6px}
+.ansrow .ans{margin:0!important}
+.howto{margin-top:8px;font-size:15px}
+.howto summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:30px;padding-top:4px}
+.howto summary span{font-weight:400;color:var(--soft)}
+.howto ol{margin:4px 0 0;padding-left:1.4em;background:var(--paper);border-radius:8px;padding:10px 12px 10px 2.2em}
+.howto li{margin:3px 0}
+.cele{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;min-height:120px}
+.cele .big{flex:none;width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;animation:pop .5s ease-out}
+.cele .ctext{flex:1 1 260px}
+.cele h2{margin:2px 0 4px}
+.cele p{margin:0}
+.go{background:var(--blue)!important;color:var(--paper)!important;border-color:var(--blue)!important;font-size:17px}
+.mp.done4{background:color-mix(in srgb,var(--ok) 14%,var(--paper));border-color:var(--ok)}
+.fixed{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;padding:0;list-style:none}
+.fixed li{font-size:13px;font-weight:600;background:var(--paper);border:1px solid var(--ok);color:var(--ink);border-radius:999px;padding:3px 10px}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap}
+.fbtns a{text-decoration:none;display:inline-flex;align-items:center}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#vb{flex:none;padding:6px 12px;gap:6px 12px}
+#vb .vtxt{flex:1 1 220px;font-size:15px}
+#vb .vbtn{min-height:36px;padding:4px 14px}
+#win{flex:1 1 auto;min-height:470px;display:flex;flex-direction:column}
+#win>*{flex:none}
+#win .cv{justify-content:flex-start;flex:1 1 0;height:auto;min-height:180px;flex-direction:column;align-items:center;gap:18px;user-select:none;-webkit-user-select:none;padding:18px 14px}
+#win>.bs{flex:1 1 0;height:auto;min-height:260px}
+.sheet.one{flex:none;width:min(640px,100%);min-height:0;padding:44px 56px 66px}
+.sheet.one p{margin:0}
+.caretline{outline:1px dashed #9db9e8;background:#f2f7fe}
+.caret{display:inline-block;width:2px;height:1.15em;background:#000;vertical-align:text-bottom;margin-right:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.etal.it{font-style:italic}
+.refs .ref{font-size:14.5px;padding:0}
+.pkm{color:#185abd;font-weight:700}
+.sheet .toc{margin:6px 0 10px}
+.fly{position:absolute;z-index:12;top:44px;left:clamp(6px,8%,110px);width:min(380px,calc(100% - 12px));background:#fff;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06);padding:12px 14px 14px;font-size:14px}
+.fly .fh{font-weight:600;margin:8px 0 4px;color:#424242}
+.fly .fh:first-child{margin-top:0}
+.fly .frow{display:flex;gap:6px}
+.fly .frow .fin{height:34px}
+.fly .tick{min-width:40px;height:34px}
+.floc{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #d1d1d1;border-radius:4px;background:#fff;padding:7px 10px;text-align:left;font-size:14px}
+.floc .chv{margin-left:auto;color:#616161}
+.pick{border:1px solid #d1d1d1;border-radius:6px;margin-top:8px;padding:8px}
+.pick .ph{font-size:13px;color:#424242;margin-bottom:4px}
+.pick .fld.on{background:#e8f0fc;outline:1px solid #185abd}
+.pft{display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pft .lnk{font-weight:600}
+.fly .vh{color:#616161;font-size:13px;margin-top:10px}
+.start{position:fixed;inset:0;z-index:90;background:var(--deep);color:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.start[hidden]{display:none}
+.scard{max-width:760px;width:100%}
+.scard h1{font-size:clamp(30px,5vw,46px);margin-bottom:10px}
+.scard>p{color:#dfe8f7;font-size:17px;max-width:60ch}
+.scard h2{font-size:clamp(21px,3vw,26px);margin:22px 0 12px}
+.vchoice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.vc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:3px solid transparent;border-radius:14px;padding:16px 18px;background:#fff;color:#1b1a19!important;min-height:150px}
+.vc:hover,.vc:focus-visible{border-color:var(--hl)}
+.vc .wl{width:34px;height:34px}
+.vc b{font-size:20px}
+.vc span{font-size:15px;color:#3b3a39}
+.vc.web b{color:var(--webc)}.vc.desk b{color:var(--deskc)}
+.snote{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:12px 14px;margin-top:16px;color:#fff;font-size:15px}
+@media(max-width:760px){
+ #app{padding:4px 6px 8px}
+ .brand{display:none}
+ .mdots{justify-content:flex-start;gap:3px}.mdots button{width:28px;height:28px;font-size:12px}
+ .hact a,.hact button{padding:4px 9px;font-size:13px;min-height:32px}
+ .mp{padding:8px 10px 10px}
+ .mp h2{font-size:19px}
+ .mwhy{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 6px}
+ .dotask{grid-template-columns:minmax(0,1fr) auto;padding:8px 10px;gap:6px;align-items:start}
+ .dotask .say{font-size:16.5px}
+ .dotask .tbtns .hbtn{flex:none;min-height:36px;padding:4px 12px;font-size:15px}
+ .stepn{font-size:12px}
+ .howto{font-size:14px;margin-top:4px}.howto summary span{display:none}
+ #vb{flex-wrap:nowrap;padding:6px 8px}#vb .vbtn{padding:4px 10px;font-size:13px}#vb .vfull{display:none}
+ .cele{min-height:0;gap:10px}.cele .big{width:48px;height:48px}
+ #vb .vsub{display:none}#vb .vbtn{width:auto}
+ #vb .vtxt{font-size:14px}#vb b{font-size:15px}
+ #win{min-height:440px}
+ #win .cv{padding:10px 6px}
+ .sheet.one{padding:24px 18px 58px}
+ .vchoice{grid-template-columns:minmax(0,1fr)}
+ .vc{min-height:0}
+}
+@media(max-width:420px){.hact a{display:none}}
+
+#vb .vshort{display:none}
+@media(max-width:760px){#vb .vshort{display:inline}}
+@media(max-width:760px){.toast{font-size:14px;padding:8px 16px;bottom:10px;max-width:86vw}}
+#vb .vpre2{display:none}
+@media(max-width:760px){#vb .vpre{display:none}#vb .vpre2{display:inline}}
+.win .atog,.win .tb0{flex:none}
+.mc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.mco{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px;font-size:15px}
+.mco b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:var(--paper);font-size:14px}
+.mco:hover{border-color:var(--blue)}
+.mco.bad{border-color:var(--bad);opacity:.7}.mco.bad b{background:var(--bad)}
+.sc{margin-top:12px;background:var(--paper);border-radius:10px;padding:12px 14px}.sc.anim{animation:fadein .6s 1.2s both}
+.sc h3{font-size:19px}
+.scsay{font-size:15px;margin:4px 0 8px}
+.sctabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sctabs button{border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:15px}
+.sctabs button[aria-selected=true]{background:var(--blue);color:var(--paper)}
+.sccard{border:2px solid var(--blue);border-radius:10px;padding:10px 12px;max-width:640px}
+.sck{font-weight:800;font-size:17px;margin-bottom:4px}.sck span{font-weight:400;font-size:14px;color:var(--soft);margin-left:6px}
+.sccard table{border-collapse:collapse;width:100%;font-size:15px}
+.sccard td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
+.sccard td:last-child{text-align:right;white-space:normal}
+.scsrc{font-size:12px;color:var(--soft);margin-top:6px}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.mc{grid-template-columns:minmax(0,1fr)}.mco{font-size:14.5px;min-height:40px;padding:6px 8px}.sccard td{font-size:14px}}
+.pchk .chk{margin:6px 0 10px}
+.pchk .chk label{background:var(--bg);color:var(--ink);min-height:40px;padding:8px 10px}
+.pchk .chk input{accent-color:var(--ok)}
+.pchk .chk input:checked+span{text-decoration-color:var(--ok)}
+.pchk .dates{max-width:640px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="apphd">
+    <div class="brand"><span id="brandLogo"></span>Word for your Portfolio</div>
+    <nav class="mdots" id="mdots" aria-label="Missions"></nav>
+    <div class="hact"><a href="#checklist">Checklist</a><button type="button" id="resetAll">Start again</button></div>
+  </header>
+  <section class="mp" id="mp" aria-label="Your mission"></section>
+  <div class="verbar" id="vb"></div>
+  <div class="win" id="win" tabindex="0" aria-label="Practice Word window"></div>
+</div>
+
+<div class="start" id="start" hidden>
+  <div class="scard">
+    <h1>Word for your Portfolio</h1>
+    <p>A classmate's Portfolio has arrived in a mess: no headings, squashed lines, references out of order and not even saved. Fix it in 9 quick missions so it is ready to submit.</p>
+    <p>Each mission appears at the top of the page. Read the yellow box, then click the right buttons in the Word window underneath. Stuck? Press <b>Hint</b> and follow the arrow.</p>
+    <h2>Which Word will you use most for your Portfolio?</h2>
+    <div class="vchoice">
+      <button type="button" class="vc web" data-start="web"><span id="logoWeb"></span><b>Word for the web</b><span>Word in your web browser at office.com, signed in with your Arden account. Works on any computer, and on a phone or tablet.</span></button>
+      <button type="button" class="vc desk" data-start="desk"><span id="logoDesk"></span><b>Desktop Word</b><span>The Word app installed on a Windows or Mac computer.</span></button>
+    </div>
+    <p class="snote">Not sure? Pick either one. The coloured bar above the Word window always shows which version you are in, and you can switch at any time, so you can practise both.</p>
+  </div>
+</div>
+
+<section class="band final" id="checklist">
+  <div class="wrap">
+    <div>
+      <h2>Portfolio checklist</h2>
+      <p>Tick these off in your own document before you submit. Your ticks are saved in this browser.</p>
+      <p id="chkCount"></p>
+      <ul class="chk" id="chk"></ul>
+    </div>
+    <div>
+      <div class="dates">
+        <b>Formative draft</b>Wednesday 6 January 2027, 14:00 UK time (Week 4)
+        <b style="margin-top:10px">Final Portfolio</b>Wednesday 17 February 2027, 14:00 UK time (Week 10)
+      </div>
+      <h3 style="margin:26px 0 10px">Shortcuts worth learning</h3>
+      <table class="stack">
+        <thead><tr><th>Do this</th><th>Windows</th><th>Mac</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Do this">Save</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>S</kbd></td></tr>
+          <tr><td data-l="Do this">Bold</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>B</kbd></td></tr>
+          <tr><td data-l="Do this">Italics (et al.)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>I</kbd></td></tr>
+          <tr><td data-l="Do this">Select all</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>A</kbd></td></tr>
+          <tr><td data-l="Do this">Page break</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>Return</kbd></td></tr>
+          <tr><td data-l="Do this">Double spacing (desktop)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>2</kbd></td></tr>
+          <tr><td data-l="Do this">Hanging indent (desktop)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>T</kbd></td></tr>
+          <tr><td data-l="Do this">Undo</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>Z</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="wrap">FDY3001 Preparing for University Success. The practice windows copy the look of Microsoft 365 Word as it was in December 2026. Microsoft moves buttons from time to time, and a narrow window shows fewer buttons: if one is missing, type its name in Word's Search box. Example text and references are for formatting practice only.</div></footer>
+
+<canvas id="fw" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ================= saved progress ================= */
+const KEY='fdy3001-word-tutorial-v4';
+const blank=()=>({ver:null,mi:0,done:{},chk:{},fname:null});
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+const wc=t=>(String(t).match(/[A-Za-z0-9][^\s]*/g)||[]).length;
+let ver=S.ver==='desk'?'desk':'web';
+
+/* ================= icons (20 x 20 grid) ================= */
+const K='#424242',BL='#185abd',LB='#3a96dd';
+const tx=(t,o={})=>`<text x="${o.x||10}" y="${o.y||15}" text-anchor="middle" font-family="${o.f||'Segoe UI,Arial,sans-serif'}" font-size="${o.s||14}" font-weight="${o.w||400}" ${o.i?'font-style="italic"':''} fill="${o.c||'#242424'}">${t}</text>`;
+const pg=(x='',c=K)=>`<path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="#fff" stroke="${c}" stroke-width="1"/><path d="M12 2.5V6h3.5" fill="none" stroke="${c}"/>${x}`;
+const lines=(ys,x1=4,x2=16,c=K)=>ys.map(y=>`<path d="M${x1} ${y}H${x2}" stroke="${c}" stroke-width="1.2"/>`).join('');
+const P={
+ paste:`<rect x="2.5" y="3.5" width="11" height="14" rx="1.5" fill="#d9a35c"/><rect x="5" y="2" width="6" height="3.4" rx="1" fill="#605e5c"/><rect x="8.5" y="7.5" width="9" height="11" rx="1" fill="#fff" stroke="#605e5c" stroke-width=".9"/>`,
+ cut:`<g fill="none" stroke="${K}" stroke-width="1.2"><circle cx="6" cy="15" r="2.3"/><circle cx="14" cy="15" r="2.3"/><path d="M7.3 13.1 13.6 2.5M12.7 13.1 6.4 2.5"/></g>`,
+ copy:`<g fill="#fff" stroke="${K}" stroke-width="1"><rect x="3" y="2.5" width="9" height="11" rx="1"/><rect x="7.5" y="6.5" width="9" height="11" rx="1"/></g>`,
+ fp:`<rect x="3" y="2.5" width="12" height="5" rx="1" fill="#f2b33d" stroke="#a86b00" stroke-width=".6"/><path d="M15 5h2v5h-7v2.2" fill="none" stroke="${K}" stroke-width="1.2"/><rect x="8.8" y="12" width="2.4" height="6" rx=".8" fill="${K}"/>`,
+ clip:`<rect x="4" y="3.5" width="12" height="14" rx="1.5" fill="none" stroke="${K}" stroke-width="1.1"/><rect x="7" y="2" width="6" height="3.2" rx="1" fill="#fff" stroke="${K}"/>`,
+ bold:tx('B',{w:700,s:15}),italic:tx('I',{i:1,f:'Georgia,serif',s:15}),
+ under:tx('U',{s:14,y:13.5})+'<path d="M5 17h10" stroke="#242424" stroke-width="1.2"/>',
+ strike:tx('ab',{s:12,y:14})+'<path d="M3.5 10.5h13" stroke="#242424"/>',
+ sub:tx('x',{s:13,x:8,y:13})+tx('2',{s:8,x:14.5,y:17.5,c:BL}),sup:tx('x',{s:13,x:8,y:15})+tx('2',{s:8,x:14.5,y:8,c:BL}),
+ clear:tx('A',{s:13,x:8,y:14})+'<rect x="11" y="11" width="7" height="4" rx="1" transform="rotate(-35 14 13)" fill="#e3008c"/>',
+ tfx:tx('A',{s:16,w:600,c:BL,y:16}),
+ hl:'<path d="M7 11.5 12.5 4l3 2.4-5.5 7.5H7z" fill="#fff" stroke="#242424"/><path d="M6.5 12.5 8.5 14l-1 1.2H5z" fill="#242424"/><rect x="3" y="16" width="14" height="3" fill="#ffd800"/>',
+ fc:tx('A',{s:14,y:13.5})+'<rect x="3" y="15.5" width="14" height="3" fill="#e81123"/>',
+ cas:tx('Aa',{s:12.5,y:14.5}),grow:tx('A',{s:15,x:8,y:16})+'<path d="M13.5 6 15.5 3.5 17.5 6" fill="none" stroke="#242424"/>',shrink:tx('A',{s:12,x:8,y:16})+'<path d="M13.5 4 15.5 6.5 17.5 4" fill="none" stroke="'+BL+'"/>',
+ bul:'<g fill="'+BL+'"><circle cx="4" cy="5" r="1.3"/><circle cx="4" cy="10" r="1.3"/><circle cx="4" cy="15" r="1.3"/></g>'+lines([5,10,15],7.5,17),
+ num:tx('1',{s:6,x:4,y:7,c:BL})+tx('2',{s:6,x:4,y:12,c:BL})+tx('3',{s:6,x:4,y:17,c:BL})+lines([5,10,15],7.5,17),
+ mul:tx('1',{s:5.5,x:3.5,y:6.5,c:BL})+tx('a',{s:5.5,x:7,y:11.5,c:BL})+tx('i',{s:5.5,x:10,y:16.5,c:BL})+'<path d="M6 5h11M9.5 10H17M12 15h5" stroke="#242424" stroke-width="1.2"/>',
+ dind:lines([4,16])+lines([8,12],9,16)+'<path d="M7 10H2.5m1.8-1.8L2.5 10l1.8 1.8" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ iind:lines([4,16])+lines([8,12],9,16)+'<path d="M2.5 10H7M5.2 8.2 7 10l-1.8 1.8" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ al:'<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9" stroke="#242424" stroke-width="1.2"/>',
+ ac:'<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9" stroke="#242424" stroke-width="1.2"/>',
+ ar:'<path d="M3 4.5h14M8 8.5h9M3 12.5h14M8 16.5h9" stroke="#242424" stroke-width="1.2"/>',
+ aj:'<path d="M3 4.5h14M3 8.5h14M3 12.5h14M3 16.5h14" stroke="#242424" stroke-width="1.2"/>',
+ ls:lines([4.5,8.5,12.5,16.5],8,17,'#242424')+'<path d="M4 3v15M2.2 5 4 3l1.8 2M2.2 16 4 18l1.8-2" fill="none" stroke="'+BL+'" stroke-width="1.1"/>',
+ shade:'<path d="M4 9 9.5 3.5 15 9l-5.5 5.5z" fill="#fff" stroke="#242424"/><path d="M15.5 11.5s1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 1.5-3 1.5-3z" fill="#242424"/><rect x="3" y="16.5" width="14" height="2.5" fill="#fff" stroke="#8a8886" stroke-width=".6"/>',
+ bord:'<rect x="3" y="3" width="14" height="14" fill="none" stroke="#8a8886" stroke-dasharray="1.4 1.4"/><path d="M10 3v14M3 10h14" stroke="#8a8886" stroke-dasharray="1.4 1.4"/><path d="M3 17h14" stroke="#242424" stroke-width="1.6"/>',
+ sort:tx('A',{s:8,x:5,y:8.5,w:600})+tx('Z',{s:8,x:5,y:17.5,w:600})+'<path d="M13.5 3v14m-2.5-2.5 2.5 2.5 2.5-2.5" fill="none" stroke="#242424" stroke-width="1.3"/>',
+ pil:tx('¶',{s:16,y:16}),
+ styles:tx('A',{s:19,y:17,f:'Georgia,serif',x:8})+'<path d="M11.5 15.5 18 6.5" stroke="'+BL+'" stroke-width="2.2" stroke-linecap="round"/><path d="M10 17.5c0-1.5 1-2.5 2-2.2l.6.6c.2 1.2-1 2-2.6 1.6z" fill="'+LB+'"/>',
+ find:'<circle cx="8" cy="8" r="5" fill="none" stroke="#242424" stroke-width="1.3"/><path d="M11.7 11.7 17 17" stroke="#242424" stroke-width="1.6" stroke-linecap="round"/>',
+ pdf:'<path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="#fff" stroke="'+BL+'"/><path d="M8 14c2-4 3-6 2.5-7.5S8 7 9.5 10s4 3.5 4 2.5-3-.5-5.5 1.5" fill="none" stroke="'+BL+'" stroke-width=".9"/>',
+ mic:'<rect x="7" y="2" width="6" height="10.5" rx="3" fill="'+LB+'"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3" fill="none" stroke="#424242" stroke-width="1.1"/>',
+ sens:'<path d="M4 6h9l3 3v8H4z" fill="#fff" stroke="'+BL+'"/><path d="M7 10h6M7 13h4" stroke="'+BL+'"/><path d="M11 2.5 17.5 9" stroke="'+LB+'" stroke-width="2.4"/>',
+ editor:'<path d="M4 16.5 14.5 4l2 1.7L6.2 18.2 3.5 19z" fill="'+LB+'" stroke="'+BL+'" stroke-width=".8"/><path d="M2 12h6M2 9h8" stroke="'+BL+'" stroke-width="1.2"/>',
+ addins:'<g fill="#fff" stroke="#d13438" stroke-width="1.1"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/></g>',
+ undo:'<path d="M6 7h7a4 4 0 0 1 0 8H8" fill="none" stroke="#424242" stroke-width="1.3"/><path d="M8.5 4 5.5 7l3 3" fill="none" stroke="#424242" stroke-width="1.3"/>',
+ redo:'<path d="M14 7H7a4 4 0 0 0 0 8h5" fill="none" stroke="#9e9e9e" stroke-width="1.3"/><path d="M11.5 4l3 3-3 3" fill="none" stroke="#9e9e9e" stroke-width="1.3"/>',
+ save:'<path d="M3 3h11l3 3v11H3z" fill="#b4009e" opacity=".85"/><rect x="6" y="3" width="7" height="5" fill="#fff"/><rect x="5.5" y="11" width="9" height="6" fill="#fff"/>',
+ shield:'<path d="M10 2.5 16 5v4.5c0 4-2.8 6.7-6 8-3.2-1.3-6-4-6-8V5z" fill="none" stroke="#424242" stroke-width="1.1"/>'+tx('?',{s:8,y:13}),
+ cloud:'<path d="M5.5 15h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.3 9 3 3 0 0 0 5.5 15z" fill="none" stroke="#424242" stroke-width="1.1"/><circle cx="14.5" cy="15" r="3.6" fill="#13a10e"/><path d="M12.8 15l1.2 1.2 2.2-2.4" fill="none" stroke="#fff" stroke-width="1.2"/>',
+ waffle:[4,10,16].map(x=>[4,10,16].map(y=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#424242"/>`).join('')).join(''),
+ gear:'<circle cx="10" cy="10" r="2.6" fill="none" stroke="#424242" stroke-width="1.2"/><path d="M10 2.5v2.3M10 15.2v2.3M2.5 10h2.3M15.2 10h2.3M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" stroke="#424242" stroke-width="1.6" stroke-linecap="round"/>',
+ more:'<g fill="#242424"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></g>',
+ chev:'<path d="M5 8l5 5 5-5" fill="none" stroke="#424242" stroke-width="1.3"/>',
+ person:'<circle cx="10" cy="7" r="3.5" fill="#185abd" opacity=".7"/><path d="M3.5 18c.6-4 3.2-6 6.5-6s5.9 2 6.5 6z" fill="#185abd" opacity=".7"/>',
+ cmt:'<path d="M3 4h14v9H9l-4 3.5V13H3z" fill="none" stroke="#424242" stroke-width="1.1"/>',
+ pen:'<path d="M4 16 14 6l2 2L6 18H4z" fill="none" stroke="#424242" stroke-width="1.1"/>',
+ catch:'<path d="M2 11h3l2-5 3 9 2.5-6 1.5 2h4" fill="none" stroke="#424242" stroke-width="1.2"/>',
+ shareic:'<path d="M4 9v8h12v-5M9 13c0-4 3-6 7-6M13 4l3 3-3 3" fill="none" stroke="#fff" stroke-width="1.3"/>',
+ cover:pg(lines([5,7],6,11)+'<rect x="5.5" y="9" width="9.5" height="2" fill="'+K+'"/>'),blank:pg(),
+ pbreak:'<path d="M5 2v5h10V2M5 18v-5h10v5" fill="none" stroke="#424242" stroke-width="1.1"/><path d="M2 10h16" stroke="'+BL+'" stroke-width="1.2" stroke-dasharray="2 1.5"/>',
+ table:'<rect x="2.5" y="3" width="15" height="14" fill="#fff" stroke="#424242"/><path d="M2.5 6.5h15M2.5 10h15M2.5 13.5h15M7.5 3v14M12.5 3v14" stroke="#424242" stroke-width=".8"/>',
+ pic:'<rect x="2.5" y="3.5" width="15" height="13" rx="1" fill="#fff" stroke="#424242"/><path d="M3 16l5-6 4 4 2-2 3.5 4z" fill="'+LB+'"/><circle cx="13.5" cy="7.5" r="1.6" fill="#f2b33d"/>',
+ shapes:'<circle cx="7" cy="8" r="4.5" fill="none" stroke="#424242"/><rect x="8.5" y="9" width="9" height="8.5" fill="#fff" stroke="'+BL+'"/>',
+ icons:'<path d="M5 15c-1.5-3 1-7 4-6 0-3 4-4 6-2" fill="none" stroke="'+BL+'" stroke-width="1.2"/><circle cx="12" cy="13" r="3" fill="none" stroke="#424242"/>',
+ cube:'<path d="M10 2.5 16.5 6v8L10 17.5 3.5 14V6z M3.5 6 10 9.5 16.5 6 M10 9.5v8" fill="none" stroke="'+BL+'" stroke-width="1.1"/>',
+ smart:'<rect x="3" y="3" width="6" height="4" fill="#fff" stroke="#13a10e"/><rect x="11" y="9" width="6" height="4" fill="#fff" stroke="'+K+'"/><rect x="3" y="13" width="6" height="4" fill="#fff" stroke="'+K+'"/><path d="M6 7v6M9 11h2" stroke="#424242"/>',
+ chart:'<rect x="3" y="10" width="3.5" height="7" fill="#fff" stroke="#424242"/><rect x="8.2" y="4" width="3.5" height="13" fill="#fff" stroke="#424242"/><rect x="13.4" y="7" width="3.5" height="10" fill="#fff" stroke="#424242"/>',
+ shot:'<rect x="3" y="5" width="12" height="9" fill="#fff" stroke="#424242" stroke-dasharray="1.5 1"/><circle cx="14.5" cy="15" r="3.3" fill="#fff" stroke="#424242"/><path d="M14.5 13.3v3.4M12.8 15h3.4" stroke="#424242"/>',
+ video:pg('<circle cx="14" cy="14" r="4" fill="#fff" stroke="'+BL+'"/><path d="M10 14h8M14 10c-1.5 2.5-1.5 5.5 0 8M14 10c1.5 2.5 1.5 5.5 0 8" fill="none" stroke="'+BL+'" stroke-width=".8"/>'),
+ link:'<path d="M8.5 11.5l3-3M7 9.5 5 11.5a2.5 2.5 0 0 0 3.5 3.5l2-2M13 10.5l2-2A2.5 2.5 0 0 0 11.5 5l-2 2" fill="none" stroke="#424242" stroke-width="1.3"/>',
+ bmark:'<path d="M6 3h8v14l-4-3.5L6 17z" fill="none" stroke="#424242" stroke-width="1.1"/>',
+ xref:'<rect x="3" y="4" width="14" height="12" fill="#fff" stroke="#424242"/><rect x="5.5" y="7" width="5" height="6" fill="#fff" stroke="#d13438"/><path d="M12 10h3" stroke="#424242"/>',
+ ncmt:'<path d="M3 5h14v9H9l-4 3.5V14H3z" fill="#fff" stroke="#424242"/><path d="M14 1v6M11 4h6" stroke="#13a10e" stroke-width="1.4"/>',
+ header:pg('<rect x="6.5" y="4" width="6" height="1.6" fill="#d83b01"/>'),
+ footer:pg('<rect x="6.5" y="14.5" width="7" height="1.6" fill="#d83b01"/>'),
+ hf:'<rect x="5" y="2.5" width="10" height="15" rx="1" fill="#fff" stroke="#d83b01"/><rect x="6.5" y="4.5" width="7" height="2" fill="#d83b01"/><rect x="6.5" y="13.5" width="7" height="2" fill="#d83b01"/>',
+ pnum:pg(tx('#',{s:8,x:10,y:15,c:BL,w:700})),
+ tbox:'<rect x="3" y="2.5" width="14" height="15" fill="#fff" stroke="'+BL+'"/><path d="M2 2h2M16 2h2M2 18h2M16 18h2" stroke="'+BL+'" stroke-width="2"/>'+tx('A',{s:12,y:14.5,c:BL}),
+ qparts:pg(lines([8,11,14],6.5,13.5)),wart:tx('A',{s:15,y:16,c:LB,i:1}),dcap:tx('A',{s:11,x:6,y:11,c:'#8a8886'})+lines([5,9,13,17],10,17,'#8a8886'),
+ sig:'<path d="M3 14c3-8 5 2 7-3s3 3 7 1" fill="none" stroke="'+BL+'" stroke-width="1.2"/><path d="M3 17h14" stroke="#424242"/>',date:'<rect x="3" y="4" width="14" height="13" fill="#fff" stroke="#424242"/><path d="M3 7.5h14" stroke="#424242"/><circle cx="13" cy="13" r="3" fill="#fff" stroke="'+BL+'"/>',obj:'<rect x="5" y="3" width="12" height="11" fill="#fff" stroke="'+BL+'"/><rect x="3" y="7" width="9" height="10" fill="#fff" stroke="#424242"/>',
+ omega:'<path d="M5 15h3v-1.5C5 12 4.5 9.5 5 8c.8-2.5 2.6-4 5-4s4.2 1.5 5 4c.5 1.5 0 4-3 5.5V15h3" fill="none" stroke="#424242" stroke-width="1.2"/>',pi:'<path d="M3 5h14M7 5v12M13 5v9c0 2 1 3 3 3" fill="none" stroke="#424242" stroke-width="1.3"/>',
+ drawing:'<path d="M3 16c2-6 5-9 8-8s-1 6 2 6 3-3 4-5" fill="none" stroke="#424242" stroke-width="1.2"/><path d="M12 3l5 5-2 2-5-5z" fill="#fff" stroke="'+BL+'"/>',
+ emoji:'<circle cx="10" cy="10" r="7.5" fill="none" stroke="#424242"/><circle cx="7.5" cy="8.5" r=".9" fill="#424242"/><circle cx="12.5" cy="8.5" r=".9" fill="#424242"/><path d="M6.8 12c1.6 2 4.8 2 6.4 0" fill="none" stroke="#424242"/>',
+ margins:'<rect x="4" y="2.5" width="12" height="15" fill="#fff" stroke="'+BL+'"/><path d="M6.5 2.5v15M13.5 2.5v15M4 5h12M4 15h12" stroke="'+BL+'" stroke-width=".8"/>',
+ orient:'<rect x="5" y="3.5" width="9" height="12" fill="#fff" stroke="#424242"/><rect x="8" y="9" width="10" height="7.5" fill="#fff" stroke="#424242"/>',
+ size:'<rect x="6" y="4" width="10" height="14" fill="#fff" stroke="#424242"/><path d="M3 2.5v13M2 3.5 3 2.5l1 1M6 2h10" stroke="'+BL+'" fill="none"/>',
+ cols:'<rect x="4" y="2.5" width="12" height="15" fill="#fff" stroke="#424242"/>'+lines([5.5,8,10.5,13,15.5],6,9.3,BL)+lines([5.5,8,10.5,13,15.5],10.7,14,BL),
+ breaks:'<path d="M3 3v3h14V3M3 17v-5h14v5" fill="none" stroke="#424242" stroke-width="1.1"/><path d="M2 9h16" stroke="'+BL+'" stroke-dasharray="2 1.5"/>',
+ lnum:tx('1',{s:6,x:4,y:8,c:BL})+tx('2',{s:6,x:4,y:16,c:BL})+lines([6,14],8,17),
+ hyph:tx('a-',{s:7.5,x:12,y:7,c:BL})+tx('bc',{s:9,x:7,y:16}),
+ indl:'<path d="M9 4h9M9 8h9M9 12h9M9 16h9" stroke="#424242" stroke-width="1.1"/><path d="M2 7l3 3-3 3" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ indr:'<path d="M2 4h9M2 8h9M2 12h9M2 16h9" stroke="#424242" stroke-width="1.1"/><path d="M18 7l-3 3 3 3" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ spb:'<path d="M3 7h14M3 11h14M3 15h14" stroke="#424242" stroke-width="1.1"/><path d="M10 1.5v4M8 3.5l2 2 2-2" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ spa:'<path d="M3 4h14M3 8h14M3 12h14" stroke="#424242" stroke-width="1.1"/><path d="M10 18.5v-4M8 16.5l2-2 2 2" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ pos:pg('<rect x="7" y="8" width="6" height="5" fill="#bbb"/>','#bbb'),wrapt:'<path d="M3 11c2-6 12-6 14 0" fill="none" stroke="#bbb" stroke-width="2"/>',bringf:'<rect x="3" y="3" width="10" height="10" fill="#ddd"/><rect x="7" y="7" width="10" height="10" fill="#eee" stroke="#bbb"/>',selpane:'<rect x="3" y="7" width="10" height="9" fill="#fff" stroke="#424242"/><rect x="7" y="3" width="10" height="7" fill="#ffd36a" stroke="#c79c00"/><path d="M11 9l6 6-2.5.3 1.3 2.5-1 .5-1.3-2.6L12 17z" fill="#fff" stroke="#424242" stroke-width=".8"/>',
+ alignobj:'<path d="M3 2v16" stroke="#424242"/><rect x="5" y="4" width="10" height="4" fill="#fff" stroke="'+BL+'"/><rect x="5" y="11" width="6" height="4" fill="#fff" stroke="'+BL+'"/>',groupo:'<rect x="3" y="3" width="14" height="14" fill="none" stroke="#bbb" stroke-dasharray="2 1"/><rect x="5" y="5" width="5" height="5" fill="#eee" stroke="#bbb"/>',rotate:'<path d="M3 17h14L3 7z" fill="#eee" stroke="#bbb"/>',
+ toc:'<rect x="3" y="2.5" width="14" height="15" fill="#fff" stroke="#424242"/><path d="M5.5 6h4M5.5 9.5h4M7.5 13h3" stroke="#424242"/><path d="M10.5 6h4M10.5 9.5h4M11.5 13h3" stroke="#424242" stroke-dasharray="1 1"/>',
+ addtx:lines([6,9.5,13],7,16)+'<path d="M4 2v6M1 5h6" stroke="#13a10e" stroke-width="1.4"/>',
+ upd:'<path d="M4 2.5h8l3.5 3.5v11.5H4z" fill="#fff" stroke="#424242"/><path d="M15 9v4M15 15v.5" stroke="#d13438" stroke-width="2"/>',
+ fnote:tx('ab',{s:13,x:8.5,y:16})+tx('1',{s:7,x:16.5,y:7,c:'#d13438',w:700}),
+ enote:'<rect x="3" y="2.5" width="14" height="15" fill="#fff" stroke="'+BL+'"/>'+tx('[i]',{s:7,y:15,c:BL}),
+ nextfn:tx('ab',{s:12,x:8.5,y:15})+tx('1',{s:7,x:16,y:7,c:BL,w:700}),shownotes:'<rect x="3" y="3" width="14" height="14" fill="#eee" stroke="#bbb"/>'+lines([7,10,13],5,15,'#bbb'),
+ cite:'<path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="#fff" stroke="#424242"/><path d="M7 11l3-3 3 3" fill="none" stroke="#d13438" stroke-width="1.2"/>'+tx('(─)',{s:6,x:10,y:16,c:'#13a10e'}),
+ manage:'<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#424242"/><path d="M3 7h14M8 7v10" stroke="#424242" stroke-width=".8"/>',
+ biblio:'<rect x="3" y="4" width="6" height="12" fill="#fff" stroke="#424242"/><rect x="9" y="4" width="8" height="12" fill="#fff" stroke="#424242"/>'+lines([7,10,13],10.5,15.5,BL),
+ cstyle:'<path d="M3 3h11l3 3v11H3z" fill="#fff" stroke="#424242"/><path d="M6 14 13 7l2 2-7 7H6z" fill="'+LB+'"/>',
+ prov:'<path d="M3 7h13M12 3.5 16 7l-4 3.5M17 13H4M8 9.5 4 13l4 3.5" fill="none" stroke="'+LB+'" stroke-width="1.4"/>',
+ cap:pg('<rect x="7" y="7" width="6" height="4" fill="#fff" stroke="'+BL+'"/>'+lines([13.5],7,13.5)),
+ tof:pg(lines([7,10,13],7,13.5)),
+ mark:pg('<path d="M3 4v6M0 7h6" stroke="#13a10e" stroke-width="1.4"/><path d="M8 10h5" stroke="#d13438" stroke-width="1.4"/>'),
+ index:pg(lines([7,10,13],7,13.5)),
+ markcit:'<path d="M6 3h8v14H6z" fill="#fff" stroke="#424242"/><path d="M4 3v6M1 6h6" stroke="#13a10e" stroke-width="1.4"/>'+lines([7,10,13],8,12),
+ env:'<rect x="2.5" y="5" width="15" height="10.5" fill="#fff" stroke="#424242"/><path d="M2.5 5l7.5 6 7.5-6" fill="none" stroke="#424242"/>',
+ labels:'<rect x="4" y="2.5" width="11" height="13" fill="#fff" stroke="#424242"/>'+lines([5.5,8,10.5],6,13)+'<rect x="10" y="11" width="8" height="6" fill="#fff" stroke="'+BL+'"/><path d="M10 11l4 3 4-3" fill="none" stroke="'+BL+'"/>',
+ merge:pg(lines([8,11],7,13.5))+'<rect x="10" y="11" width="8" height="6" fill="#fff" stroke="'+BL+'"/><path d="M10 11l4 3 4-3" fill="none" stroke="'+BL+'"/>',
+ recip:'<rect x="3" y="3" width="11" height="12" fill="#fff" stroke="#424242"/>'+lines([6,9,12],5,12)+'<circle cx="15" cy="12" r="2" fill="#fff" stroke="'+BL+'"/><path d="M12 18c0-2.5 6-2.5 6 0" fill="none" stroke="'+BL+'"/>',
+ greyed:pg('','#bbb'),
+ spell:tx('abc',{s:7,y:7,x:7,w:600})+'<path d="M3 13l3 3 6-7" fill="none" stroke="#13a10e" stroke-width="1.5"/>',
+ thes:'<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#424242"/><path d="M10 3v14" stroke="#424242"/>'+lines([7,10,13],5,8.5)+lines([7,10,13],11.5,15),
+ wcount:lines([4,7.5],3,15)+tx('123',{s:6.5,x:12,y:15,c:BL,w:700})+'<path d="M3 11h4" stroke="#424242" stroke-width="1.2"/>',
+ read:tx('A',{s:16,x:7,y:16,f:'Georgia,serif'})+'<path d="M13 4c1.3 1.6 1.3 4.4 0 6M15.5 2c2.3 2.8 2.3 7.2 0 10" fill="none" stroke="'+BL+'" stroke-width="1.2"/>',
+ access:pg('<circle cx="13.5" cy="11" r="1.2" fill="'+BL+'"/><path d="M11 13l2.5.5 2.5-.5M13.5 13.5v1.5l-1.5 2.5M13.5 15l1.5 2.5" fill="none" stroke="'+BL+'"/>'),
+ lang:'<rect x="3" y="3" width="10" height="9" fill="#fff" stroke="#424242"/><path d="M5 10l3-5 3 5" fill="none" stroke="#13a10e"/><circle cx="14" cy="14" r="4" fill="#fff" stroke="'+BL+'"/><path d="M10 14h8M14 10c-1.5 2.5-1.5 5.5 0 8" fill="none" stroke="'+BL+'" stroke-width=".8"/>',
+ delc:'<path d="M3 5h14v9H9l-4 3.5V14H3z" fill="#f5f5f5" stroke="#bbb"/><path d="M8 7l4 4M12 7l-4 4" stroke="#bbb"/>',prevc:'<path d="M3 5h14v9H9l-4 3.5V14H3z" fill="#f5f5f5" stroke="#bbb"/>',
+ showc:'<path d="M3 4h14v9H9l-4 3.5V13H3z" fill="#fff" stroke="#424242"/>',
+ filter:'<path d="M3 3h14v6l-4 2.5V17l-3-2v-3.5L3 9z" fill="#fff" stroke="#424242"/>',
+ markup:pg('<path d="M3 4v4M1 6h4" stroke="#d13438"/>'),
+ rpane:'<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#424242"/><rect x="3" y="3" width="5" height="14" fill="#cfe2fa" stroke="#424242"/>',
+ track:pg('<path d="M8 14.5 14.5 8 16 9.5 9.5 16H8z" fill="'+LB+'"/>'),
+ compare:'<rect x="3" y="3" width="8" height="12" fill="#fff" stroke="#424242"/><rect x="9" y="6" width="8" height="12" fill="#fff" stroke="'+BL+'"/>'+lines([9,12,15],10.5,15.5,BL),
+ protect:pg('<rect x="9.5" y="11" width="7" height="6" rx="1" fill="#f2b33d"/><path d="M11 11V9.5a2 2 0 0 1 4 0V11" fill="none" stroke="#424242"/>'),
+ hideink:'<rect x="3" y="3" width="13" height="14" fill="#fff" stroke="#424242"/><path d="M5 13c3-6 5 2 9-4" fill="none" stroke="#d13438" stroke-width="1.4"/><path d="M3 17 17 3" stroke="#424242"/>',
+ readm:'<path d="M2.5 5c3-1.5 5.5-1 7.5.5v11c-2-1.5-4.5-2-7.5-.5zM17.5 5c-3-1.5-5.5-1-7.5.5v11c2-1.5 4.5-2 7.5-.5z" fill="#fff" stroke="#424242"/>',
+ printl:'<rect x="4" y="2.5" width="12" height="15" fill="#fff" stroke="#424242"/>'+lines([5.5,8,10.5,13,15.5],6,14),
+ webl:'<rect x="2.5" y="3" width="11" height="13" fill="#fff" stroke="#424242"/>'+lines([6,9,12],4.5,11)+'<circle cx="14" cy="14" r="4" fill="#fff" stroke="'+BL+'"/><path d="M10 14h8M14 10c-1.5 2.5-1.5 5.5 0 8M14 10c1.5 2.5 1.5 5.5 0 8" fill="none" stroke="'+BL+'" stroke-width=".8"/>',
+ outline:'<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#424242"/>'+lines([7,10,13],5.5,15),draft:'<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#424242"/>'+lines([7,10,13],5,15),
+ focus:'<rect x="3" y="2.5" width="14" height="15" rx="1" fill="#242424"/><rect x="6" y="5" width="8" height="10" fill="#fff"/>',
+ immer:'<path d="M2.5 5c3-1.5 5.5-1 7.5.5v11c-2-1.5-4.5-2-7.5-.5zM17.5 5c-3-1.5-5.5-1-7.5.5v11c2-1.5 4.5-2 7.5-.5z" fill="#fff" stroke="#424242"/><path d="M13 9c1 1 1 3 0 4M15 8c1.6 1.6 1.6 4.4 0 6" fill="none" stroke="'+BL+'"/>',
+ vert:'<rect x="6.5" y="2.5" width="10" height="15" fill="#fff" stroke="#424242"/>'+lines([5,8,11,14],8.5,14.5)+'<path d="M3 2v16M1.5 4 3 2l1.5 2M1.5 16 3 18l1.5-2" fill="none" stroke="'+BL+'"/>',
+ side:'<rect x="2.5" y="3" width="7" height="10" fill="#fff" stroke="#424242"/><rect x="10.5" y="3" width="7" height="10" fill="#fff" stroke="#424242"/><path d="M2 16h16M4 14.5 2 16l2 1.5M16 14.5 18 16l-2 1.5" fill="none" stroke="'+BL+'"/>',
+ zoom:'<circle cx="8" cy="8" r="5.5" fill="none" stroke="#424242" stroke-width="1.2"/><path d="M12 12 17.5 17.5" stroke="#424242" stroke-width="1.6"/>',
+ z100:pg('<rect x="7" y="11" width="9" height="5.5" fill="'+BL+'"/>'+tx('100',{s:5,x:11.5,y:15.5,c:'#fff',w:700})),
+ onepg:'<rect x="5" y="2.5" width="10" height="15" fill="#fff" stroke="#424242"/>'+lines([6,9,12],7,13),multipg:'<rect x="2.5" y="4" width="7" height="12" fill="#fff" stroke="#424242"/><rect x="10.5" y="4" width="7" height="12" fill="#fff" stroke="#424242"/>',pagew:'<rect x="4" y="4" width="12" height="12" fill="#fff" stroke="#424242" stroke-dasharray="2 1"/><path d="M2 10h16M4 8.5 2 10l2 1.5M16 8.5l2 1.5-2 1.5" fill="none" stroke="'+BL+'"/>',
+ newwin:'<rect x="3" y="5" width="14" height="12" fill="#fff" stroke="#424242"/><path d="M3 8h14" stroke="#424242"/><path d="M5 1v5M2.5 3.5h5" stroke="#13a10e" stroke-width="1.3"/>',arrange:'<rect x="3" y="3" width="14" height="6" fill="#fff" stroke="#424242"/><rect x="3" y="11" width="14" height="6" fill="#fff" stroke="#424242"/>',split:'<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#424242"/><path d="M3 10h14" stroke="#424242" stroke-width="1.6"/>',
+ switchw:'<rect x="6" y="3" width="11" height="9" fill="#fff" stroke="#424242"/><rect x="3" y="8" width="11" height="9" fill="#fff" stroke="#424242"/><path d="M8 14a3 3 0 0 0 4-4" fill="none" stroke="'+BL+'"/>',
+ macros:'<rect x="3" y="3" width="13" height="14" fill="#fff" stroke="#424242"/>'+lines([6,9,12],5,13)+'<rect x="11" y="10" width="6" height="7" fill="#fff" stroke="#d13438"/>',props:'<rect x="3" y="3" width="12" height="14" fill="#fff" stroke="#424242"/>'+lines([6,9,12],5,12)+'<rect x="11" y="11" width="7" height="7" rx="1" fill="#038387"/>'+tx('S',{s:6,x:14.5,y:16.5,c:'#fff',w:700}),
+ sepages:pg(),readv:'<rect x="3" y="4" width="6.5" height="12" fill="#fff" stroke="#424242"/><rect x="10.5" y="4" width="6.5" height="12" fill="#fff" stroke="#424242"/>',ruler:'<rect x="2" y="6" width="16" height="7" rx="1" fill="#fff" stroke="#424242"/><path d="M5 6v3M8 6v2M11 6v3M14 6v2" stroke="#424242"/>',navig:'<rect x="3" y="3" width="14" height="14" rx="1" fill="#fff" stroke="#424242"/><path d="M7 3v14" stroke="#424242"/>',dark:'<circle cx="10" cy="10" r="7" fill="#fff" stroke="#242424" stroke-width="1.3"/><path d="M10 3a7 7 0 0 1 0 14z" fill="#242424"/>',
+ themes:'<rect x="3" y="2.5" width="14" height="15" fill="#fff" stroke="#424242"/>'+tx('Aa',{s:9,y:12,w:600})+'<rect x="4" y="14.5" width="3" height="2" fill="#4472c4"/><rect x="7" y="14.5" width="3" height="2" fill="#ed7d31"/><rect x="10" y="14.5" width="3" height="2" fill="#a5a5a5"/><rect x="13" y="14.5" width="3" height="2" fill="#ffc000"/>',
+ colors:'<rect x="3" y="3" width="7" height="7" fill="#1f3b57"/><rect x="10" y="3" width="7" height="7" fill="#e7e6e6"/><rect x="3" y="10" width="7" height="7" fill="#2e75b6"/><rect x="10" y="10" width="7" height="7" fill="#ed7d31"/>',
+ fonts:'<rect x="3" y="2.5" width="14" height="15" fill="#fff" stroke="#424242"/>'+tx('A',{s:14,y:15.5}),
+ pspace:'<path d="M8 4h10M8 7h10M8 13h10M8 16h10" stroke="#424242" stroke-width="1.1"/><path d="M4 7l3 6M2.5 8.5 4 7l1.5 1.5" fill="none" stroke="'+BL+'"/>',
+ effects:'<circle cx="10" cy="10" r="7" fill="#6b8cae" stroke="#2f5597"/><circle cx="8" cy="8" r="3" fill="#a9c1dd"/>',
+ setdef:'<circle cx="10" cy="10" r="7" fill="none" stroke="#13a10e" stroke-width="1.3"/><path d="M6.5 10l2.5 2.5 4.5-5" fill="none" stroke="#13a10e" stroke-width="1.4"/>',
+ wmark:pg('<path d="M8 13c1-3 2-4 3-5M8 8l4 5" stroke="#d13438" stroke-width=".9" fill="none"/>'),
+ pcolor:pg('<path d="M8 10l3-3 3 3-3 3z" fill="#fff" stroke="'+BL+'"/><path d="M15 12s1 1.3 1 2a1 1 0 0 1-2 0c0-.7 1-2 1-2z" fill="'+BL+'"/>'),
+ pbord:'<rect x="4" y="2.5" width="12" height="15" fill="#fff" stroke="#d83b01" stroke-width="1.4"/><rect x="6" y="4.5" width="8" height="11" fill="none" stroke="#424242" stroke-width=".6"/>',
+ help:'<circle cx="10" cy="10" r="7.5" fill="none" stroke="'+BL+'" stroke-width="1.2"/>'+tx('?',{s:11,y:14,c:BL}),
+ support:'<circle cx="10" cy="8" r="3.5" fill="none" stroke="#424242"/><path d="M4 18c.5-3.5 3-5 6-5s5.5 1.5 6 5" fill="none" stroke="#424242"/><path d="M5.5 8a4.5 4.5 0 0 1 9 0" fill="none" stroke="#424242"/><rect x="4.5" y="7.5" width="2" height="3" fill="#424242"/>',
+ feedb:'<circle cx="10" cy="10" r="7.5" fill="none" stroke="#424242"/><circle cx="7.5" cy="8.5" r=".9" fill="#424242"/><circle cx="12.5" cy="8.5" r=".9" fill="#424242"/><path d="M6.8 12c1.6 2 4.8 2 6.4 0" fill="none" stroke="#424242"/>',
+ train:'<path d="M2 8l8-4 8 4-8 4z" fill="#fff" stroke="#424242"/><path d="M5 9.5v4c2.5 2 7.5 2 10 0v-4M3 8.5v5" fill="none" stroke="#424242"/>',
+ whatsnew:'<path d="M4 16 13 7l2 2-9 9H4z" fill="none" stroke="#424242"/><path d="M15 2v3M13.5 3.5h3M17 6l1 1" stroke="'+BL+'"/>',
+ tii:'<circle cx="10" cy="10" r="7.5" fill="#d13438"/>'+tx('t',{s:11,y:14,c:'#fff',w:700}),
+ close:'<rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="#fff" stroke="#d13438"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#d13438" stroke-width="1.6"/>',
+ folder:'<path d="M2 5.5h6l1.5 1.5H18v9.5H2z" fill="#f2c94c" stroke="#c19c00" stroke-width=".7"/>',
+ odc:'<path d="M5 15h10a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 5.3 9 3 3 0 0 0 5 15z" fill="'+LB+'"/>',
+ pc:'<rect x="3" y="4" width="14" height="9" rx="1" fill="#fff" stroke="#424242"/><path d="M7 16h6M10 13v3" stroke="#424242"/>',
+ addpl:'<circle cx="10" cy="10" r="7" fill="none" stroke="#424242"/><path d="M10 6.5v7M6.5 10h7" stroke="#424242"/>',
+ browse:'<path d="M2 5.5h6l1.5 1.5H18v9.5H2z" fill="none" stroke="#424242"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="'+BL+'"/><path d="M13.6 13.6 16 16" stroke="'+BL+'"/>',
+ word:'<rect x="6" y="3" width="11.5" height="14" rx="1.5" fill="'+LB+'"/><rect x="2.5" y="6" width="9" height="9" rx="1.2" fill="'+BL+'"/>'+tx('W',{s:7.5,x:7,y:13,c:'#fff',w:700}),
+ excel:'<rect x="6" y="3" width="11.5" height="14" rx="1.5" fill="#33c481"/><rect x="2.5" y="6" width="9" height="9" rx="1.2" fill="#107c41"/>'+tx('X',{s:7.5,x:7,y:13,c:'#fff',w:700}),
+ ppt:'<rect x="6" y="3" width="11.5" height="14" rx="1.5" fill="#ff8f6b"/><rect x="2.5" y="6" width="9" height="9" rx="1.2" fill="#c43e1c"/>'+tx('P',{s:7.5,x:7,y:13,c:'#fff',w:700}),
+ outlook:'<rect x="6" y="3" width="11.5" height="14" rx="1.5" fill="#28a8ea"/><rect x="2.5" y="6" width="9" height="9" rx="1.2" fill="#0a64ad"/>'+tx('O',{s:7.5,x:7,y:13,c:'#fff',w:700}),
+ teams:'<rect x="6" y="3" width="11.5" height="14" rx="1.5" fill="#7b83eb"/><rect x="2.5" y="6" width="9" height="9" rx="1.2" fill="#4b53bc"/>'+tx('T',{s:7.5,x:7,y:13,c:'#fff',w:700}),
+ back:'<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+ paraopt:lines([5,9,13],3,12)+tx('¶',{s:10,x:15,y:14}),
+ launch:'<path d="M4 4h7M4 4v7" fill="none" stroke="#616161" stroke-width="1.3"/><path d="M7 7l9 9m0-5v5h-5" fill="none" stroke="#616161" stroke-width="1.3"/>'
+};
+const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true">${P[n]||pg()}</svg>`;
+const car='<svg class="car" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="#424242" stroke-width="1.1"/></svg>';
+const logo=web=>`<svg class="wl" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="wg${web?1:0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${web?'#38c7f5':'#41a5ee'}"/><stop offset=".55" stop-color="#2b5fe0"/><stop offset="1" stop-color="${web?'#6b3fd1':'#103f91'}"/></linearGradient></defs><rect x="5" y="2" width="17" height="20" rx="3" fill="url(#wg${web?1:0})"/><rect x="2" y="6" width="12" height="12" rx="2" fill="${web?'#3b2fc9':'#185abd'}"/><text x="8" y="15.5" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="9" fill="#fff">W</text></svg>`;
+
+/* ================= what each button does ================= */
+const EX={
+ paste:['Paste (Ctrl+V)','Pastes what you copied. Use the arrow under Paste and pick Keep Text Only so copied text matches your font.'],
+ cut:['Cut (Ctrl+X)','Removes the selection so you can paste it elsewhere.'],copy:['Copy (Ctrl+C)','Copies the selection.'],fp:['Format Painter','Copies formatting from one place to another.'],clip:['Clipboard','Paste, cut and copy.'],
+ fontname:['Font','Aptos is the default. Keep one font for the whole Portfolio.'],fontsize:['Font Size','12 is a good size for body text.'],
+ bold:['Bold (Ctrl+B)','Makes text bold. For headings, apply a Heading style first, then bold it.',1],italic:['Italic (Ctrl+I)','Slants text. Use it for et al. and for book and journal titles.',1],under:['Underline (Ctrl+U)','Underlines text. Not needed in academic writing.'],
+ strike:['Strikethrough','Draws a line through text.'],sub:['Subscript','Small text below the line, like the 2 in H₂O.'],sup:['Superscript','Small raised text, like the st in 1st.'],clear:['Clear All Formatting','Removes formatting from the selection.'],
+ tfx:['Text Effects and Typography','Shadows and glows. Avoid in academic work.'],hl:['Text Highlight Colour','A highlighter pen. Remove highlights before you submit.'],fc:['Font Colour','Changes text colour. Keep body text black.'],cas:['Change Case','UPPERCASE, lowercase, Sentence case.'],grow:['Increase Font Size','Makes text bigger.'],shrink:['Decrease Font Size','Makes text smaller.'],
+ bul:['Bullets','A bulleted list.'],num:['Numbering','A numbered list.'],mul:['Multilevel List','Lists with sub-levels.'],dind:['Decrease Indent','Moves the paragraph left.'],iind:['Increase Indent','Moves the paragraph right.'],
+ al:['Align Left (Ctrl+L)','Text lines up on the left. Standard for essays.'],ac:['Center (Ctrl+E)','Centres text, for a title.'],ar:['Align Right (Ctrl+R)','Lines text up on the right.'],aj:['Justify (Ctrl+J)','Straight edges on both sides.'],align:['Paragraph alignment','Left, centre, right or justify.'],
+ lsmenu:['Line and Paragraph Spacing','Double spacing (2.0) and space before or after paragraphs.',1],shade:['Shading','Colour behind text.'],bord:['Borders','Lines around paragraphs.'],sort:['Sort','Sorts selected paragraphs A to Z. Perfect for a reference list. Desktop only.',1],pil:['Show/Hide ¶','Shows hidden marks such as page breaks and spaces. Handy for tidying.'],
+ styles:['Styles','Normal, Heading 1, Heading 2. The table of contents is built from Heading styles.',1],editing:['Editing','Find, Replace and Select.'],find:['Find','Find (and replace) words.'],createpdf:['Create a PDF','Adobe add-in. You submit your Portfolio as a Word file, so you will not need it.'],
+ dictate:['Dictate','Speak and Word types for you.'],sensitivity:['Sensitivity','Labels a file as public or confidential. Leave as it is.'],editor:['Editor','Spelling, grammar and clarity checks.'],addins:['Add-ins','Extra tools from other companies.'],more:['More options','Buttons that do not fit on the one-line ribbon live here.'],ribopt:['Ribbon display options','Switch between the one-line (Simplified) and the Classic ribbon.'],
+ undo:['Undo (Ctrl+Z)','Takes back your last change.'],redo:['Redo (Ctrl+Y)','Puts back what you undid.'],save:['Save (Ctrl+S)','Saves your file.'],autosave:['AutoSave','Saves every few seconds, but only for files in OneDrive.',1],cloud:['Save status','Shows that the file is saved to OneDrive.',1],waffle:['App launcher','Opens other Microsoft 365 apps, including OneDrive.',1],title:['File name','Click to rename the file.',1],
+ coverpg:['Cover Page','Ready-made title pages.'],blankpg:['Blank Page','Adds an empty page.'],pagebreak:['Page Break (Ctrl+Enter)','Starts a new page. Put one before your Reference list.',1],table:['Table','Insert a table.'],pictures:['Pictures','Add photos (Part 1) or saved screenshots (Part 2).',1],shapes:['Shapes','Arrows, boxes and lines.'],icons:['Icons','Simple pictures.'],models:['3D Models','3D pictures.'],smartart:['SmartArt','Diagrams.'],chart:['Chart','Graphs.'],screenshot:['Screenshot','Desktop only: drops a picture of an open window straight into your document.',1],video:['Online Videos','Embed a video.'],link:['Link (Ctrl+K)','Add a web link.'],bookmark:['Bookmark','Marks a place to jump to.'],xref:['Cross-reference','Refers to another part of the document.'],ncmt:['New Comment','Leave a note in the margin.'],header:['Header','Text at the top of every page.'],footer:['Footer','Text at the bottom of every page.'],hf:['Header & Footer','Text at the top or bottom of every page.'],pagenum:['Page Number','Numbers every page automatically.',1],textbox:['Text Box','A movable box of text.'],symbol:['Symbol','Characters such as é or –.'],equation:['Equation','Maths equations.'],drawing:['Drawing','Draw shapes and lines.'],emoji:['Emoji','Not for academic work.'],tocins:['Table of Contents','Inserts a contents list built from your headings.',1],
+ themes:['Themes','Fonts and colours for the whole document.'],styleset:['Style Set','Changes how every Heading and Title looks at once.'],colors:['Colours','Theme colours.'],fonts:['Fonts','Theme fonts.'],pspace:['Paragraph Spacing','Sets spacing for the whole document at once.'],effects:['Effects','Theme effects.'],setdef:['Set as Default','Makes these settings the default for new files.'],wmark:['Watermark','Faint text such as DRAFT. Remove before you submit.'],pcolor:['Page Colour','Background colour of pages.'],pbord:['Page Borders','A border around each page.'],
+ margins:['Margins','Leave on Normal (2.54 cm).'],orient:['Orientation','Keep Portrait.'],size:['Size','Keep A4.'],cols:['Columns','Splits text into columns. Not for essays.'],breaks:['Breaks','Page and section breaks.',1],lnum:['Line Numbers','Numbers each line.'],hyph:['Hyphenation','Splits long words.'],indl:['Indent Left','Indent from the left margin.'],indr:['Indent Right','Indent from the right margin.'],spb:['Spacing Before','Space above each paragraph, in points.',1],spa:['Spacing After','Space below each paragraph, in points.',1],paradlg:['Paragraph Settings','Opens the Paragraph box: indents (including Hanging), spacing and line spacing.',1],selpane:['Selection Pane','Lists pictures and shapes.'],alignobj:['Align','Lines up pictures and shapes.'],lmore:['More options','Indents, Paragraph Options and page background.',1],paraopt:['Paragraph Options','Opens the Paragraph box: line spacing, indents (including Hanging) and spacing.',1],
+ toc:['Table of Contents','Builds a contents list from your Heading styles.',1],addtx:['Add Text','Adds the current line to the contents as a heading.'],tocupd:['Update Table','Refreshes the contents after you edit headings or pages.',1],fnote:['Insert Footnote','Not used in AU Harvard.'],enote:['Insert Endnote','Not used in AU Harvard.'],nextfn:['Next Footnote','Jumps to the next footnote.'],cite:['Insert Citation','Word\'s built-in styles are not AU Harvard. Type your references yourself.'],citations:['Citations','Word\'s built-in citations are not AU Harvard. Type your references yourself.'],manage:['Manage Sources','Word\'s source list. Not needed.'],cstyle:['Style','Word\'s citation styles do not include AU Harvard.'],biblio:['Bibliography','Not AU Harvard. Type your reference list yourself.'],prov:['Change Provider','Choose a citation tool.'],caption:['Insert Caption','Adds "Figure 1" labels under screenshots.',1],tof:['Insert Table of Figures','A list of your figures.'],markentry:['Mark Entry','For an index. Not needed.'],insindex:['Insert Index','Not needed.'],markcit:['Mark Citation','For legal documents. Not needed.'],
+ envelopes:['Envelopes','Print envelopes.'],labels:['Labels','Print labels.'],startmm:['Start Mail Merge','Personalised letters. Not needed for your Portfolio.'],recip:['Select Recipients','For mail merge.'],
+ spell:['Spelling and Grammar (F7)','Checks your writing. Set the language to English (U.K.).',1],thes:['Thesaurus','Find another word.'],wordcount:['Word Count','Shows words, characters and pages, for the whole file or just what you have selected.',1],wcmenu:['Word Count options','Word Count, or show or hide the count in the status bar.'],readaloud:['Read Aloud','Word reads your text out loud. Brilliant for proofreading.',1],access:['Check Accessibility','Checks your file is easy for everyone to read.'],lang:['Language','Set proofing language to English (U.K.).'],track:['Track Changes','Shows edits as suggestions.'],showcmt:['Show Comments','Shows comments, such as your lecturer\'s feedback.'],filter:['Filter All Markup','Choose which changes to show.'],markup:['Show Markup','Choose which changes to show.'],rpane:['Reviewing Pane','Lists every change.'],compare:['Compare','Compare two versions.'],protect:['Protect','Restrict editing.'],hideink:['Hide Ink','Hides pen drawings.'],
+ readmode:['Read Mode','Full-screen reading.'],printl:['Print Layout','The normal writing view.'],webl:['Web Layout','Shows the page like a web page.'],outline:['Outline','Shows only headings and text levels.'],draft:['Draft','A plain view without page layout.'],focusv:['Focus','Hides everything but your page.'],immer:['Immersive Reader','Reading view with line focus and spacing controls.'],vert:['Vertical','Pages scroll top to bottom.'],sidev:['Side to Side','Pages turn like a book.'],ruler:['Ruler','Shows the ruler, where you can drag indents.'],grid:['Gridlines','Shows gridlines.'],navpane:['Navigation Pane','Shows your headings down the side. Click one to jump to it.',1],zoom:['Zoom','Make the page bigger or smaller.'],z100:['100%','Back to normal size.'],onepg:['One Page','Fit one page on screen.'],multipg:['Multiple Pages','See several pages.'],pagew:['Page Width','Fit the page width.'],newwin:['New Window','A second window of this file.'],arrange:['Arrange All','Tile open windows.'],splitw:['Split','Two views of one file.'],switchw:['Switch Windows','Move between open files.'],macros:['Macros','Recorded commands. Not needed.'],props:['Properties','File details.'],sepages:['Separate Pages','The normal page view.'],readv:['Reading View','Read without editing.'],dark:['Dark Mode','Switches the page to dark colours.'],
+ help:['Help','Search Microsoft help.'],support:['Contact Support','Get help from Microsoft.'],feedb:['Feedback','Tell Microsoft what you think.'],train:['Show Training','Short videos from Microsoft.'],whatsnew:['What\'s New','New Word features.'],tii:['Turnitin Draft Coach','Add-in Arden has added. It can check similarity and citations before you submit, if it is turned on for your account.'],
+ closehf:['Close Header and Footer','Goes back to the main page. You can also double-click the page.',1],editingmode:['Editing','Switch between Editing, Reviewing and Viewing.'],share:['Share','Share the file with someone.'],comments:['Comments','See comments, such as your lecturer\'s feedback.'],catchup:['Catch up','Shows recent changes by others.'],srch:['Search','Type the name of any button to find it.']
+};
+const nm=id=>(EX[id]||[id])[0];
+
+/* ================= ribbon builders ================= */
+const tip=id=>esc((EX[id]||[''])[0]);
+const L=(id,i,lab,dd,o={})=>`<button type="button" class="lg${o.on?' on':''}${o.dis?' dis':''}" data-cmd="${id}" title="${tip(id)}" ${o.dis?'disabled':''}>${ic(i,32)}<span>${lab}${dd?(lab.includes('<br>')?' ':'<br>')+car:''}</span></button>`;
+const SB=(id,i,dd,on)=>dd?`<span class="split"><button type="button" class="sm${on?' on':''}" data-cmd="${id}" title="${tip(id)}">${ic(i)}</button><button type="button" class="dd" data-cmd="${id}" title="${tip(id)}" tabindex="-1">${car}</button></span>`:`<button type="button" class="sm${on?' on':''}" data-cmd="${id}" title="${tip(id)}">${ic(i)}</button>`;
+const SL=(id,i,lab,dd,o={})=>`<button type="button" class="sm${o.dis?' dis':''}${o.on?' on':''}" data-cmd="${id}" title="${tip(id)}" ${o.dis?'disabled':''}>${ic(i)}<span>${lab}</span>${dd?car:''}</button>`;
+const SEL=(id,t,w)=>`<button type="button" class="sel" data-cmd="${id}" title="${tip(id)}" style="width:${w}px"><span>${t}</span>${car}</button>`;
+const SPN=(id,v,step)=>`<span class="spn"><input data-spin="${id}" value="${esc(v)}" inputmode="decimal" aria-label="${tip(id)}"><span class="ar"><button type="button" tabindex="-1" data-spinbtn="${id}" data-d="${step}" aria-label="Up">&#9650;</button><button type="button" tabindex="-1" data-spinbtn="${id}" data-d="${-step}" aria-label="Down">&#9660;</button></span></span>`;
+const SPIN=(id,i,lab,v,step)=>`<label class="spin" title="${tip(id)}">${ic(i,18)}<span>${lab}</span>${SPN(id,v,step)}</label>`;
+const WSPIN=(id,i,lab,v,step)=>`<label class="wspin" title="${tip(id)}">${ic(i,20)}${lab}${SPN(id,v,step)}</label>`;
+const RW=(...a)=>`<div class="rw">${a.join('')}</div>`;
+const C3=(...a)=>`<div class="col3">${a.join('')}</div>`;
+const G=(n,lid,...a)=>`<div class="grp"><div class="gi">${a.join('')}</div><div class="gl">${n}${lid?`<button type="button" class="lnch" data-cmd="${lid}" title="${tip(lid)||'More '+n+' settings'}">${ic('launch',12)}</button>`:''}</div></div>`;
+const CHK=(id,lab)=>`<button type="button" class="chk2 sm" data-cmd="${id}" title="${tip(id)}"><i></i>${lab}</button>`;
+const SEP='<span class="wsep"></span>',TSP='<span class="tsp"></span>';
+const pts=v=>v+' pt';
+const styleSet=()=>{const s=[['Title','Heading 1'],['TITLE','Heading 1'],['Title','Heading 1'],['Title','Heading 1'],['TITLE','HEADING 1'],['Title','HEADING 1'],['Title','1 Heading 1'],['Title','Heading 1'],['Title','Heading 1']];return `<div class="sgal">${s.map((x,i)=>`<button type="button" data-cmd="styleset" title="Style Set"><b style="${i===3?'font-size:15px':''}">${x[0]}</b><i>${x[1]}</i>On the Insert tab, the galleries include items that are designed to coordinate with the overall look of your document.</button>`).join('')}<span class="gm">${ic('chev',14)}</span></div>`};
+
+const DESK={
+ Home:w=>G('Clipboard','clipdlg',L('paste','paste','Paste',1),C3(SB('cut','cut'),SB('copy','copy'),SB('fp','fp')))+
+  G('Font','fontdlg',C3(RW(SEL('fontname','Aptos (Body)',152),SEL('fontsize','12',54)),RW(SB('bold','bold'),SB('italic','italic'),SB('under','under',1),SB('strike','strike'),SB('sub','sub'),SB('sup','sup'),SB('clear','clear')),RW(SB('tfx','tfx',1),SB('hl','hl',1),SB('fc','fc',1),SB('cas','cas',1),SB('grow','grow'),SB('shrink','shrink'))))+
+  G('Paragraph','paradlg',C3(RW(SB('bul','bul',1),SB('num','num',1),SB('mul','mul',1),SB('dind','dind'),SB('iind','iind')),RW(SB('al','al',0,1),SB('ac','ac'),SB('ar','ar'),SB('aj','aj'),SB('lsmenu','ls',1)),RW(SB('shade','shade',1),SB('bord','bord',1),SB('sort','sort'),SB('pil','pil'))))+
+  G('Styles','stylesdlg',L('styles','styles','Styles',1))+G('&nbsp;',0,L('editing','find','Editing',1))+G('Adobe Acrobat',0,L('createpdf','pdf','Create<br>a PDF'))+G('Voice',0,L('dictate','mic','Dictate',1))+G('Sensitivity',0,L('sensitivity','sens','Sensitivity',1))+G('Editor',0,L('editor','editor','Editor'))+G('Add-ins',0,L('addins','addins','Add-ins')),
+ Insert:w=>G('Pages',0,C3(SL('coverpg','cover','Cover Page',1),SL('blankpg','blank','Blank Page'),SL('pagebreak','pbreak','Page Break')))+G('Tables',0,L('table','table','Table',1))+G('Illustrations',0,L('pictures','pic','Pictures',1),C3(SL('shapes','shapes','Shapes',1),SL('icons','icons','Icons'),SL('models','cube','3D Models',1)),C3(SL('smartart','smart','SmartArt'),SL('chart','chart','Chart'),SL('screenshot','shot','Screenshot',1)))+G('Media',0,L('video','video','Online<br>Videos'))+G('Links',0,C3(SL('link','link','Link',1),SL('bookmark','bmark','Bookmark'),SL('xref','xref','Cross-reference')))+G('Comments',0,L('ncmt','ncmt','Comment'))+G('Header &amp; Footer',0,C3(SL('header','header','Header',1),SL('footer','footer','Footer',1),SL('pagenum','pnum','Page Number',1)))+G('Text',0,L('textbox','tbox','Text<br>Box',1),C3(SB('qparts','qparts',1),SB('wart','wart',1),SB('dcap','dcap',1)),C3(SB('sig','sig',1),SB('date','date'),SB('obj','obj',1)))+G('Symbols',0,C3(SL('equation','pi','Equation',1),SL('symbol','omega','Symbol',1))),
+ Design:w=>G('Document Formatting',0,L('themes','themes','Themes',1),styleSet(),L('colors','colors','Colors',1),L('fonts','fonts','Fonts',1),C3(SL('pspace','pspace','Paragraph Spacing',1),SL('effects','effects','Effects',1),SL('setdef','setdef','Set as Default')))+G('Page Background',0,L('wmark','wmark','Watermark',1),L('pcolor','pcolor','Page<br>Color',1),L('pbord','pbord','Page<br>Borders')),
+ Layout:w=>G('Page Setup','setupdlg',L('margins','margins','Margins',1),L('orient','orient','Orientation',1),L('size','size','Size',1),L('cols','cols','Columns',1),C3(SL('breaks','breaks','Breaks',1),SL('lnum','lnum','Line Numbers',1),SL('hyph','hyph','Hyphenation',1)))+
+  G('Paragraph','paradlg',`<div class="pgrid"><div class="slbl">Indent</div><div class="slbl">Spacing</div>${SPIN('indl','indl','Left:','0 cm',0.5)}${SPIN('spb','spb','Before:',pts(w.m.before??0),6)}${SPIN('indr','indr','Right:','0 cm',0.5)}${SPIN('spa','spa','After:',pts(w.m.after??8),6)}</div>`)+
+  G('Arrange',0,L('pos','pos','Position',1,{dis:1}),L('wrapt','wrapt','Wrap<br>Text',1,{dis:1}),L('bringf','bringf','Bring<br>Forward',1,{dis:1}),L('sendb','bringf','Send<br>Backward',1,{dis:1}),L('selpane','selpane','Selection<br>Pane'),C3(SL('alignobj','alignobj','Align',1),SL('groupo','groupo','Group',1,{dis:1}),SL('rotate','rotate','Rotate',1,{dis:1}))),
+ References:w=>G('Table of Contents',0,L('toc','toc','Table of<br>Contents',1),C3(SL('addtx','addtx','Add Text',1),SL('tocupd','upd','Update Table')))+G('Footnotes','fndlg',L('fnote','fnote','Insert<br>Footnote'),C3(SL('enote','enote','Insert Endnote'),`<span class="split">${SL('nextfn','nextfn','Next Footnote')}<button type="button" class="dd" data-cmd="nextfn" tabindex="-1">${car}</button></span>`,SL('shownotes','shownotes','Show Notes',0,{dis:1})))+G('Citations &amp; Bibliography',0,L('cite','cite','Insert<br>Citation',1),C3(SL('manage','manage','Manage Sources'),`<div class="rw">${ic('cstyle')}<span style="margin:0 4px">Style:</span>${SEL('cstyle','APA',96)}</div>`,SL('biblio','biblio','Bibliography',1)),L('prov','prov','Change<br>Provider',1))+G('Captions',0,L('caption','cap','Insert<br>Caption'),C3(SL('tof','tof','Insert Table of Figures'),SL('updtof','upd','Update Table',0,{dis:1}),SL('xref','xref','Cross-reference')))+G('Index',0,L('markentry','mark','Mark<br>Entry'),C3(SL('insindex','index','Insert Index'),SL('updidx','upd','Update Index',0,{dis:1})))+G('Table of Authorities',0,L('markcit','markcit','Mark<br>Citation'),C3(SB('ita','tof'),SB('uta','greyed'))),
+ Mailings:w=>G('Create',0,L('envelopes','env','Envelopes'),L('labels','labels','Labels'))+G('Start Mail Merge',0,L('startmm','merge','Start Mail<br>Merge',1),L('recip','recip','Select<br>Recipients',1),L('editrec','greyed','Edit<br>Recipient List',0,{dis:1}))+G('Write &amp; Insert Fields',0,L('hmf','greyed','Highlight<br>Merge Fields',0,{dis:1}),L('ab','greyed','Address<br>Block',0,{dis:1}),L('gl','greyed','Greeting<br>Line',0,{dis:1}),L('imf','greyed','Insert Merge<br>Field',1,{dis:1}),C3(SL('rules','greyed','Rules',1,{dis:1}),SL('match','greyed','Match Fields',0,{dis:1}),SL('updl','greyed','Update Labels',0,{dis:1})))+G('Preview Results',0,L('prevr','greyed','Preview<br>Results',0,{dis:1}),C3(SL('findr','greyed','Find Recipient',0,{dis:1}),SL('chkerr','greyed','Check for Errors',0,{dis:1})))+G('Finish',0,L('finish','greyed','Finish &amp;<br>Merge',1,{dis:1})),
+ Review:w=>G('Proofing',0,L('editor','editor','Editor'),C3(`<span class="split">${SL('spell','spell','Spelling and Grammar')}<button type="button" class="dd" data-cmd="spell" tabindex="-1">${car}</button></span>`,SL('thes','thes','Thesaurus'),SL('wordcount','wcount','Word Count')))+G('Speech',0,L('readaloud','read','Read<br>Aloud'))+G('Accessibility',0,L('access','access','Check<br>Accessibility',1))+G('&nbsp;',0,L('lang','lang','Language',1))+G('Comments',0,C3(SL('ncmt','ncmt','New Comment'),SL('delc','delc','Delete',1,{dis:1}),SL('prevc','prevc','Previous',0,{dis:1})),C3(SL('nextc','prevc','Next',0,{dis:1}),SL('showcmt','showc','Show Comments',1,{on:1})))+G('Markup','mkdlg',L('filter','filter','Filter All<br>Markup',1),C3(`<div class="rw">${ic('markup')}${SEL('allmk','All Markup',170)}</div>`,SL('markup','markup','Show Markup',1),SL('rpane','rpane','Reviewing Pane',1)))+G('&nbsp;',0,L('track','track','Tracking',1))+G('Compare',0,L('compare','compare','Compare',1))+G('&nbsp;',0,L('protect','protect','Protect',1))+G('Ink',0,L('hideink','hideink','Hide<br>Ink',1)),
+ View:w=>G('Views',0,L('readmode','readm','Read<br>Mode'),L('printl','printl','Print<br>Layout',0,{on:1}),L('webl','webl','Web<br>Layout'),C3(SL('outline','outline','Outline'),SL('draft','draft','Draft')))+G('Immersive',0,L('focusv','focus','Focus'),L('immer','immer','Immersive<br>Reader'))+G('Page Movement',0,L('vert','vert','Vertical',0,{on:1}),L('sidev','side','Side<br>to Side'))+G('Show',0,C3(CHK('ruler','Ruler'),CHK('grid','Gridlines'),CHK('navpane','Navigation Pane')))+G('Zoom',0,L('zoom','zoom','Zoom'),L('z100','z100','100%'),C3(SL('onepg','onepg','One Page'),SL('multipg','multipg','Multiple Pages'),SL('pagew','pagew','Page Width')))+G('Window',0,C3(SL('newwin','newwin','New Window'),SL('arrange','arrange','Arrange All'),SL('splitw','split','Split')),L('switchw','switchw','Switch<br>Windows',1))+G('Macros',0,L('macros','macros','Macros',1))+G('SharePoint',0,L('props','props','Properties')),
+ Help:w=>G('Help',0,L('help','help','Help'),L('support','support','Contact<br>Support'),L('feedb','feedb','Feedback'),L('train','train','Show<br>Training'),C3(SL('whatsnew','whatsnew',"What's New"))),
+ Acrobat:w=>G('Create PDF',0,L('createpdf','pdf','Create<br>PDF')),
+ 'Header & Footer':w=>G('Header &amp; Footer',0,L('header','header','Header',1),L('footer','footer','Footer',1),L('pagenum','pnum','Page<br>Number',1))+G('Options',0,C3(CHK('difffirst','Different First Page'),CHK('diffodd','Different Odd &amp; Even Pages')))+G('Close',0,L('closehf','close','Close Header<br>and Footer'))
+};
+const WEB={
+ Home:w=>SB('undo','undo',1)+SEP+SB('clip','clip',1)+SB('fp','fp')+SEP+SEL('fontname','Aptos (Body)',190)+SEL('fontsize','12',86)+SB('grow','grow')+SB('shrink','shrink')+SB('bold','bold')+SB('italic','italic')+SB('under','under')+SB('hl','hl',1)+SB('fc','fc',1)+SEP+SB('bul','bul',1)+SB('num','num',1)+SB('align','al',1)+SEP+SEL('styles','Normal',190)+SEP+SB('find','find',1)+SEP+SB('dictate','mic',1)+SEP+SB('sensitivity','sens',1)+SB('editor','editor')+SEP+SB('more','more')+TSP+SB('ribopt','chev'),
+ Insert:w=>SL('pagebreak','pbreak','Page Break')+SL('table','table','Table',1)+SL('pictures','pic','Pictures',1)+SL('drawing','drawing','Drawing')+SB('link','link',1)+SL('tocins','toc','Table of Contents')+SB('bookmark','bmark',1)+SB('video','video')+SL('ncmt','ncmt','New Comment')+SL('hf','hf','Header &amp; Footer')+SL('pagenum','pnum','Page Numbers',1)+SB('equation','pi')+SB('symbol','omega',1)+SB('emoji','emoji',1)+SEP+TSP+SB('ribopt','chev'),
+ Layout:w=>SB('margins','margins',1)+SB('orient','orient',1)+SB('size','size',1)+SB('cols','cols',1)+SB('breaks','breaks',1)+SB('lnum','lnum',1)+SEP+WSPIN('spb','spb','Spacing Before',pts(w.m.before??0),6)+WSPIN('spa','spa','Spacing After',pts(w.m.after??8),6)+SEP+SB('lmore','more')+SEP+TSP+SB('ribopt','chev'),
+ References:w=>SL('toc','toc','Table of Contents',1)+SL('fnote','fnote','Insert Footnote')+SL('enote','enote','Insert Endnote')+SL('citations','cite','Citations',1)+SEP+TSP+SB('ribopt','chev'),
+ Review:w=>SB('editor','editor',1)+`<span class="split">${SL('spell','spell','Spelling &amp; Grammar')}<button type="button" class="dd" data-cmd="spell" tabindex="-1">${car}</button></span>`+`<span class="split">${SL('wordcount','wcount','Word Count')}<button type="button" class="dd" data-cmd="wcmenu" tabindex="-1">${car}</button></span>`+SL('access','access','Check Accessibility')+SEP+SB('lang','lang',1)+SEP+SB('ncmt','ncmt')+SB('showcmt','showc',0,1)+SEP+SL('track','track','Track Changes',1)+SEP+SB('more','more')+TSP+SB('ribopt','chev'),
+ View:w=>SL('sepages','sepages','Separate Pages',0,{on:1})+SL('readv','readv','Reading View')+SL('immer','immer','Immersive Reader')+SEP+SL('zoom','zoom','Zoom')+SEL('zoomsel','100%',90)+SL('z100','z100','100%')+SEP+SL('ruler','ruler','Ruler')+SL('navpane','navig','Navigation')+SL('hf','hf','Header &amp; Footer')+SL('fnotes','fnote','Footnotes',0,{dis:1})+SEP+SL('dark','dark','Dark Mode')+TSP+SB('ribopt','chev'),
+ Help:w=>SL('help','help','Help')+SL('support','support','Contact Support')+SL('feedb','feedb','Feedback')+SL('train','train','Show Training')+TSP+SB('ribopt','chev'),
+ Turnitin:w=>SL('tii','tii','Turnitin Draft Coach')+TSP+SB('ribopt','chev')
+};
+const TABS={web:['File','Home','Insert','Layout','References','Review','View','Help','Turnitin'],desk:['File','Home','Insert','Design','Layout','References','Mailings','Review','View','Help','Acrobat']};
+
+/* ================= menus ================= */
+const MI=(id,lab,o={})=>`<button type="button" class="mi${o.c?' chkd':''}${o.dis?' dis':''}" data-cmd="${id}">${o.i?ic(o.i,18):''}<span>${lab}</span>${o.sub?'<span style="margin-left:auto">›</span>':''}</button>`;
+const TH=pos=>{const [v,h]=pos.split('');return `<div class="thumb"><i style="${v==='t'?'top:4px':'bottom:4px'};${h==='l'?'left:6px':h==='c'?'left:calc(50% - 6px)':'right:6px'}"></i></div>`};
+const MENUS={
+ lsmenu:w=>[1,1.15,1.5,2,2.5,3].map(v=>MI('ls'+String(v).replace('.',''),v.toFixed(v===1.15?2:1),{c:w.m.ls===v})).join('')+'<div class="msep"></div>'+MI('lsopts','Line Spacing Options...')+MI('addbefore','Add Space Before Paragraph')+MI('rmafter','Remove Space After Paragraph'),
+ more:w=>MI('paraopt','Paragraph Options',{i:'paraopt'})+MI('stylespane','Styles pane',{i:'styles'})+MI('clear','Clear Formatting',{i:'clear'}),
+ lmore:w=>`<div class="mh">Paragraph</div><div class="mrow">${ic('indl')}<span style="flex:1">Indent Left</span>${SPN('indl','0"',0.1)}</div><div class="mrow">${ic('indr')}<span style="flex:1">Indent Right</span>${SPN('indr','0"',0.1)}</div>${MI('paraopt','Paragraph Options',{i:'paraopt'})}<div class="msep"></div><div class="mh">Page Background</div>${MI('pbord','Page Borders',{i:'pbord',sub:1})}${MI('pcolor','Page Colour',{i:'pcolor',sub:1})}`,
+ styles:w=>`<div class="sty">${[['st-n','Normal',''],['st-ns','No Spacing',''],['st-h1','Heading 1','h1'],['st-h2','Heading 2','h2'],['st-t','Title','ttlst']].map(s=>`<button type="button" class="mi" data-cmd="${s[0]}"><span class="${s[2]}" style="${s[2]==='ttlst'?'font-size:20px':''}">${s[1]}</span></button>`).join('')}</div>`,
+ toc:w=>ver==='desk'?`<div class="mh">Built-In</div>${MI('toc1','Automatic Table 1',{i:'toc'})}${MI('toc2','Automatic Table 2',{i:'toc'})}${MI('tocman','Manual Table',{i:'toc'})}<div class="msep"></div>${MI('tocmore','More Tables of Contents from Office.com',{dis:1})}${MI('toccustom','Custom Table of Contents...')}${MI('tocrm','Remove Table of Contents')}`:`${MI('tocweb','Insert Table of Contents',{i:'toc'})}${MI('tocupd','Update Table of Contents',{i:'upd',dis:!w.m.toc})}${MI('tocrm','Remove Table of Contents',{dis:!w.m.toc})}`,
+ pagenum:w=>ver==='desk'?MI('pn-top','Top of Page',{i:'header',sub:1})+MI('pn-bottom','Bottom of Page',{i:'footer',sub:1})+MI('pn-marg','Page Margins',{sub:1})+MI('pn-cur','Current Position',{sub:1})+'<div class="msep"></div>'+MI('pn-fmt','Format Page Numbers...')+MI('pn-rm','Remove Page Numbers'):`<div class="mh">Choose a position</div><div class="gal">${['tl','tc','tr','bl','bc','br'].map(p=>`<button type="button" class="mi" data-cmd="pnw-${p}">${TH(p)}${{t:'Top',b:'Bottom'}[p[0]]} ${{l:'left',c:'centre',r:'right'}[p[1]]}</button>`).join('')}</div>`,
+ 'pn-bottom':w=>`<div class="mh">Simple</div><div class="gal">${[['pnb1','Plain Number 1','bl'],['pnb2','Plain Number 2','bc'],['pnb3','Plain Number 3','br']].map(x=>`<button type="button" class="mi" data-cmd="${x[0]}">${TH(x[2])}${x[1]}</button>`).join('')}</div>`,
+ 'pn-top':w=>`<div class="mh">Simple</div><div class="gal">${[['pnt1','Plain Number 1','tl'],['pnt2','Plain Number 2','tc'],['pnt3','Plain Number 3','tr']].map(x=>`<button type="button" class="mi" data-cmd="${x[0]}">${TH(x[2])}${x[1]}</button>`).join('')}</div>`,
+ editing:w=>MI('find','Find',{i:'find'})+MI('replace','Replace')+MI('selmenu','Select',{sub:1}),
+ selmenu:w=>MI('selectall','Select All')+MI('selobj','Select Objects')+MI('selsim','Select Text with Similar Formatting'),
+ breaks:w=>`<div class="mh">Page Breaks</div>${MI('pagebreak','Page',{i:'pbreak'})}${MI('colbreak','Column')}${MI('wrapbreak','Text Wrapping')}<div class="mh">Section Breaks</div>${MI('secnext','Next Page')}${MI('seccont','Continuous')}`,
+ wcmenu:w=>MI('wordcount','Word Count',{i:'wcount'})+MI('showwc','Show Word Count',{c:1}),
+ waffle:w=>`<div class="mh">Apps</div>${[['app-word','Word','word'],['app-xl','Excel','excel'],['app-ppt','PowerPoint','ppt'],['app-ol','Outlook','outlook'],['app-teams','Teams','teams'],['od','OneDrive','odc']].map(a=>MI(a[0],a[1],{i:a[2]})).join('')}`,
+ addnew:w=>MI('odfolder','Folder',{i:'folder'})+'<div class="msep"></div>'+MI('oddoc','Word document',{i:'word'})+MI('odxl','Excel workbook',{i:'excel'})+MI('odppt','PowerPoint presentation',{i:'ppt'}),
+ cloud:w=>`<div style="padding:10px 12px;max-width:290px;white-space:normal;font-size:14px"><b>Saved to OneDrive</b><br>Last saved: just now<br><span style="color:#616161">Your changes are saved automatically. Word for the web has no Save button.</span></div>`
+};
+const DIALOGS={wordcount:1,paradlg:1,lsopts:1,paraopt:1,sort:1};
+function deskTop(w){return `<div class="ttl">${logo(0)}<button type="button" class="atog" data-cmd="autosave" aria-pressed="${w.auto}" title="AutoSave">AutoSave <span class="sw"></span>${w.auto?'On':'Off'}</button><button type="button" class="tb0" data-cmd="save" title="Save (Ctrl+S)">${ic('save')}</button><button type="button" class="tb0 hide-s" data-cmd="undo">${ic('undo')}${car}</button><button type="button" class="tb0 hide-s" data-cmd="redo">${ic('redo')}</button><span class="hide-s">${car}</span><span style="overflow:hidden;text-overflow:ellipsis;font-size:14px">${esc(w.title)}&nbsp; - &nbsp;Word</span><span class="hide-s" style="display:inline-flex;gap:4px;align-items:center;font-size:14px">${ic('shield',18)}No Label</span><span class="tsp"></span><div class="srch" data-cmd="srch">${ic('find',16)}Search</div><span class="tsp"></span><span class="av">${ic('person')}</span><span class="wctl" aria-hidden="true"><span>&#8212;</span><span>&#10063;</span><span>&#10005;</span></span></div>`}
+function webTop(w){return `<div class="ttl"><button type="button" class="tb0" data-cmd="waffle" title="App launcher">${ic('waffle')}</button>${logo(1)}<button type="button" class="tb0" data-cmd="title" style="font-size:15px;padding:0 6px">${esc(w.title)}</button>${w.titleEdit?`<input class="fin" data-type="title" style="width:210px" value="${esc(w.m.typed_title||'')}" placeholder="Type a new name">`:''}<span class="hide-s">${ic('shield')}</span><button type="button" class="tb0" data-cmd="cloud" title="Saved to OneDrive">${ic('cloud')}</button><span class="tsp"></span><div class="srch" data-cmd="srch">${ic('find',16)}Search for tools, help, and more (Alt + Q)</div><span class="tsp"></span><span class="hide-s">${ic('gear')}</span><span class="av">${ic('person')}</span></div>`}
+function tabRow(w){
+ const t=[...TABS[ver]];if(w.ctx&&ver==='desk')t.push(w.ctx);
+ const right=ver==='desk'?`<button type="button" class="pill" data-cmd="comments">${ic('cmt',16)}Comments</button><button type="button" class="pill" data-cmd="editingmode">${ic('pen',16)}Editing ${car}</button><button type="button" class="pill share" data-cmd="share">${ic('shareic',16)}Share ${car}</button>`:`<button type="button" class="pill" data-cmd="comments">${ic('cmt',16)}Comments</button><button type="button" class="pill" data-cmd="catchup">${ic('catch',16)}Catch up</button><button type="button" class="pill" data-cmd="editingmode">${ic('pen',16)}Editing ${car}</button><button type="button" class="pill share" data-cmd="share">${ic('shareic',16)}Share ${car}</button>`;
+ return `<div class="tabrow"><div class="tabs" role="tablist">${t.map(x=>`<button type="button" role="tab" class="tabbtn${x===w.ctx?' ctx':''}" data-tab="${esc(x)}" aria-selected="${x===w.tab}">${esc(x)}</button>`).join('')}</div><div class="trt">${right}</div></div>`;
+}
+function statusBar(w){
+ const wcs=`<span class="wcs">${w.lastSel?`<b>${w.lastSel} of ${w.total||0} words</b>`:(w.total||0)+' words'}</span>`;
+ return ver==='desk'?`<div class="stat"><span>Page 1 of ${w.pages||1}</span>${wcs}<span class="hide-s">English (United Kingdom)</span><span class="hide-s">Text Predictions: On</span><span class="hide-s">Accessibility: Good to go</span><span class="rt"><span>Focus</span><span class="zm hide-s"></span><span>100%</span></span></div>`
+ :`<div class="stat"><span>Page 1 of ${w.pages||1}</span>${wcs}<span class="hide-s">English (U.K.)</span><span class="hide-s">Text Predictions: Off</span><span class="hide-s">Editor Suggestions: Showing</span><span class="rt"><span>&#8722;</span><span class="zm hide-s"></span><span>+</span><span>100%</span><span class="hide-s">Fit</span></span></div>`;
+}
+const DSP=(f,v,d)=>`<span class="dsp"><input data-f="${f}" value="${esc(v)}"><span class="ar"><button type="button" tabindex="-1" data-dspin="${f}" data-d="${d}">&#9650;</button><button type="button" tabindex="-1" data-dspin="${f}" data-d="${-d}">&#9660;</button></span></span>`;
+function paraVals(w){const m=w.m,p=m.para||{};const ls=m.ls??1.16;return{special:p.special||(m.hang?'hanging':'none'),by:p.special==='hanging'||m.hang?'1.27 cm':'',before:m.before??0,after:m.after??8,lsp:ls===1?'single':ls===1.5?'1.5':ls===2?'double':'multiple',at:ls===1||ls===1.5||ls===2?'':String(ls)}}
+const LSOPT=v=>[['single','Single'],['1.5','1.5 lines'],['double','Double'],['atleast','At least'],['exactly','Exactly'],['multiple','Multiple']].map(o=>`<option value="${o[0]}" ${v===o[0]?'selected':''}>${o[1]}</option>`).join('');
+const SPOPT=v=>[['none','(none)'],['first','First line'],['hanging','Hanging']].map(o=>`<option value="${o[0]}" ${v===o[0]?'selected':''}>${o[1]}</option>`).join('');
+function dialog(w){
+ const d=w.dlg;if(!d)return '';
+ let h='';
+ if(d==='wordcount'){const n=w.lastSel||w.total;h=`<div class="dlg wc"><div class="dh"><span style="color:#242424;font-size:14px">Word Count</span><span>✕</span></div><div class="dbody" style="margin-bottom:0"><table><tr><td>Statistics:</td><td></td></tr><tr><td>Pages</td><td>${w.pages||1}</td></tr><tr><td>Words</td><td><b>${n}</b></td></tr><tr><td>Characters (no spaces)</td><td>${Math.round(n*4.9)}</td></tr><tr><td>Characters (with spaces)</td><td>${Math.round(n*5.9)}</td></tr><tr><td>Paragraphs</td><td>${w.paras||5}</td></tr></table><div class="dck"><i style="background:#185abd"></i>Include textboxes, footnotes and endnotes</div><p style="margin:6px 0 0;color:#616161">${w.lastSel?'Counting only the text you selected.':'Counting the whole document.'}</p></div><div class="dft" style="justify-content:flex-end"><button type="button" class="dbtn pri" data-cmd="wcclose">Close</button></div></div>`}
+ else if(d==='sort')h=`<div class="dlg"><div class="dh"><span style="color:#242424">Sort Text</span><span>? ✕</span></div><div class="dbody"><div class="dsec">Sort by</div><div class="dg2"><span></span><select><option>Paragraphs</option></select><span>Type:</span><select><option>Text</option></select></div><div class="dck"><i style="border-radius:50%;background:#185abd"></i>Ascending</div><div class="dck"><i style="border-radius:50%"></i>Descending</div><div class="dsec">My list has</div><div class="dck"><i style="border-radius:50%"></i>Header row</div><div class="dck"><i style="border-radius:50%;background:#185abd"></i>No header row</div></div><div class="dft" style="justify-content:flex-end"><button type="button" class="dbtn pri" data-cmd="sortok">OK</button><button type="button" class="dbtn" data-cmd="dlgcancel">Cancel</button></div></div>`;
+ else if(ver==='desk'){const v=paraVals(w);h=`<div class="dlg"><div class="dh"><span style="color:#616161">Paragraph</span><span>? &nbsp;✕</span></div><div class="dtabs"><span class="on">Indents and Spacing</span><span>Line and Page Breaks</span></div><div class="dbody"><div class="dsec">General</div><div class="dg2"><span>Alignment:</span><select><option>Left</option><option>Centered</option><option>Right</option><option>Justified</option></select><span>Outline level:</span><select><option>Body Text</option></select></div><div class="dsec">Indentation</div><div class="dg3"><div class="dcolA"><div class="ip"><span>Left:</span>${DSP('indl','0 cm',0.5)}</div><div class="ip"><span>Right:</span>${DSP('indr','0 cm',0.5)}</div></div><div class="st"><span>Special:</span><select data-f="special">${SPOPT(v.special)}</select></div><div class="st"><span>By:</span>${DSP('by',v.by,0.1)}</div></div><div class="dck"><i></i>Mirror indents</div><div class="dsec">Spacing</div><div class="dg3"><div class="dcolA"><div class="ip"><span>Before:</span>${DSP('before',pts(v.before),6)}</div><div class="ip"><span>After:</span>${DSP('after',pts(v.after),6)}</div></div><div class="st"><span>Line spacing:</span><select data-f="lsp">${LSOPT(v.lsp)}</select></div><div class="st"><span>At:</span>${DSP('at',v.at,0.5)}</div></div><div class="dck"><i></i>Don't add space between paragraphs of the same style</div><div class="dsec">Preview</div><div class="prev">Previous Paragraph Previous Paragraph Previous Paragraph Previous Paragraph Previous Paragraph<br><span class="s">Sample Text Sample Text Sample Text Sample Text Sample Text Sample Text Sample Text Sample Text Sample Text Sample Text Sample Text</span><br>Following Paragraph Following Paragraph Following Paragraph Following Paragraph</div></div><div class="dft"><button type="button" class="dbtn">Tabs...</button><button type="button" class="dbtn">Set As Default</button><span class="tsp"></span><button type="button" class="dbtn pri" data-cmd="paraok">OK</button><button type="button" class="dbtn" data-cmd="dlgcancel">Cancel</button></div></div>`}
+ else{const v=paraVals(w);h=`<div class="dlg webdlg"><h5>Paragraph<span style="font-weight:300;color:#4f52b2">✕</span></h5><div class="wd"><div><b>General</b><div class="wr"><span>Alignment:</span><select><option>Left</option><option>Centre</option><option>Right</option><option>Justified</option></select></div><b>Indentation</b><div class="wr"><span>Before text:</span>${DSP('indl','0"',0.1)}</div><div class="wr"><span>After text:</span>${DSP('indr','0"',0.1)}</div><div class="wr"><span>Special:</span><select data-f="special">${SPOPT(v.special)}</select></div><div class="wr"><span>By:</span>${DSP('by',v.by?'0.5"':'',0.1)}</div></div><div><b>Spacing</b><div class="wr"><span>Before:</span>${DSP('before',pts(v.before),6)}</div><div class="wr"><span>After:</span>${DSP('after',pts(v.after),6)}</div><div class="wr"><span>Line spacing:</span><select data-f="lsp">${LSOPT(v.lsp)}</select></div><div class="wr"><span>At:</span>${DSP('at',v.at,0.5)}</div><div class="dck"><i></i>Don't add space between paragraphs of the same style</div><b>Pagination</b><div class="dck"><i></i>Keep with next</div><div class="dck"><i style="background:#4f52b2"></i>Widow/Orphan control</div><div class="dck"><i></i>Keep lines together</div><div class="dck"><i></i>Page break before</div></div></div><div class="wft"><button type="button" class="dbtn">Tab Stop Options</button><span style="display:flex;gap:10px"><button type="button" class="dbtn ok" data-cmd="paraok">OK</button><button type="button" class="dbtn" data-cmd="dlgcancel">Cancel</button></span></div></div>`}
+ return `<div class="dlgbg">${h}</div>`;
+}
+/* ---------- getting stuck: background turns light blue ---------- */
+let streakAll=0;
+const wrongOnce=()=>{streakAll++;if(streakAll>=2)document.body.classList.add('stuck')};
+const rightOnce=()=>{streakAll=0;document.body.classList.remove('stuck')};
+
+/* ---------- hint arrows ---------- */
+const arrow=document.createElement('div');arrow.className='harrow';arrow.innerHTML='<svg viewBox="0 0 44 58" width="44" height="58"><path d="M14 2h16v30h12L22 56 2 32h12z" fill="#ffb900" stroke="#7a5300" stroke-width="2" stroke-linejoin="round"/></svg>';arrow.style.display='none';document.body.appendChild(arrow);
+let ringEl=null,hintT;
+const clearHint=()=>{arrow.style.display='none';if(ringEl)ringEl.classList.remove('hring');ringEl=null};
+const resolve=(w,p)=>{let e=null;if(p.startsWith('tab:'))e=w.el.querySelector(`[data-tab="${p.slice(4)}"]`);else if(p.startsWith('sel:'))e=w.el.querySelector(p.slice(4))||w.taskEl.querySelector(p.slice(4))||document.querySelector(p.slice(4));else e=w.el.querySelector(`.menu [data-cmd="${p}"]`)||w.el.querySelector(`.dlgbg [data-cmd="${p}"]`)||w.el.querySelector(`[data-cmd="${p}"]:not(.dd)`)||w.el.querySelector(`[data-cmd="${p}"]`);return e&&e.getClientRects().length?e:null};
+function showHint(w){
+ clearHint();const e=hintTarget(w);if(!e)return;
+ const sc=e.closest('.rib,.wrib,.tabs');if(sc){const r=e.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r.left<q.left||r.right>q.right)sc.scrollLeft+=r.left-q.left-q.width/2+r.width/2}
+ const cv=e.closest('.cv');if(cv){const r=e.getBoundingClientRect(),q=cv.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)cv.scrollTop+=r.top-q.top-40}
+ const r0=e.getBoundingClientRect();if(r0.top<130||r0.bottom>innerHeight-20)window.scrollBy({top:r0.top-innerHeight/2,behavior:'instant'});
+ requestAnimationFrame(()=>{const r=e.getBoundingClientRect();const up=r.top<130;arrow.className='harrow'+(up?' up':'');arrow.style.left=(r.left+r.width/2+scrollX)+'px';arrow.style.top=(up?r.bottom+4:r.top-62)+scrollY+'px';arrow.style.display='block';ringEl=e;e.classList.add('hring')});
+ clearTimeout(hintT);hintT=setTimeout(clearHint,7000);
+}
+addEventListener('resize',clearHint);
+
+/* ---------- fireworks ---------- */
+const cvs=$('#fw'),ctx=cvs.getContext('2d');let parts=[],fwOn=false;
+function fireworks(nb=8){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ cvs.width=innerWidth;cvs.height=innerHeight;const cols=['#ffe14d','#41a5ee','#ff6b6b','#5fd38d','#c77dff','#ffffff','#ff9f1c'];
+ for(let b=0;b<nb;b++){const x=innerWidth*(.1+Math.random()*.8),y=innerHeight*(.12+Math.random()*.4),c=cols[b%cols.length],d=b*200;
+  parts.push({x,y:innerHeight,vx:0,vy:-(innerHeight-y)/38,l:38,c,d,rk:1});
+  for(let i=0;i<64;i++){const a=Math.PI*2*i/64,sp=2+Math.random()*4.4;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:80+Math.random()*30,c,d:d+620})}}
+ if(!fwOn){fwOn=true;requestAnimationFrame(tick)}
+}
+function tick(){
+ ctx.clearRect(0,0,cvs.width,cvs.height);
+ parts=parts.filter(p=>p.l>0);
+ for(const p of parts){if(p.d>0){p.d-=16;continue}if(p.cf){p.x+=p.vx+Math.sin(p.y/40)*.8;p.y+=p.vy;p.r+=p.vr;p.l--;if(p.y>cvs.height+20)p.l=0;ctx.globalAlpha=1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);ctx.restore();continue}p.x+=p.vx;p.y+=p.vy;if(!p.rk){p.vy+=.06;p.vx*=.985}p.l--;ctx.globalAlpha=p.rk?1:Math.max(p.l/100,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.rk?3:2.4,0,7);ctx.fill()}
+ ctx.globalAlpha=1;if(parts.length)requestAnimationFrame(tick);else{fwOn=false;ctx.clearRect(0,0,cvs.width,cvs.height)}
+}
+const toastEl=$('#toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),3400)};
+const NEUTRAL=new Set(['dlgcancel','back','srch','wcclose','wccheck','selectall']);
+const spinStep=(cur,d,unit)=>{if(unit==='pt'){const s=Math.abs(d);return Math.max(0,d>0?Math.floor(cur/s)*s+s:Math.ceil(cur/s)*s-s)}return Math.max(0,Math.round((cur+d)*100)/100)};
+
+/* ================= round 4: one document, nine fix-it missions ================= */
+EX.newfolder=['New folder','Makes a new folder in your OneDrive.'];EX.foldok=['Create','Creates the folder.'];EX.openfolder=['Open folder','Opens the folder.'];EX.dosave=['Save','Saves the file here.'];
+EX.nameok=['Save the name','Renames the file.'];EX.flyloc=['Location','Shows where the file is saved and lets you move it.'];EX.pickfolder=['Folder','Picks this folder.'];EX.movehere=['Move here','Moves the file into the folder you picked.'];EX.flyclose=['Close','Closes this box.'];
+EX['loc-od']=['OneDrive – Arden University','Your Arden cloud storage. Save your Portfolio here.'];EX['loc-pc']=['This PC','Saves on this computer only. AutoSave will not work.'];EX['loc-rec']=['Recent','Places you saved to recently.'];EX['loc-add']=['Add a Place','Connects another storage service.'];EX['loc-br']=['Browse','Opens the classic Save As box.'];
+EX['st-h1']=['Heading 1','For the main headings: Part 1, Part 2 and Reference List.',1];EX['st-h2']=['Heading 2','For sub-headings inside a part.',1];EX['st-n']=['Normal','The style for ordinary body text.'];EX['st-ns']=['No Spacing','Normal text with no gap after it.'];EX['st-t']=['Title','A big title style.'];
+EX.toc1=['Automatic Table 1','Builds a table of contents from your headings.',1];EX.toc2=['Automatic Table 2','Another contents layout.'];EX.tocweb=['Insert Table of Contents','Builds a table of contents from your headings.',1];EX.tocman=['Manual Table','A contents table you type yourself. It does not update.'];EX.tocrm=['Remove Table of Contents','Deletes the table of contents.'];
+['1','115','15','2','25','3'].forEach(k=>EX['ls'+k]=['Line spacing '+({1:'1.0',115:'1.15',15:'1.5',2:'2.0',25:'2.5',3:'3.0'}[k]),'Sets the gap between lines.']);
+EX.pnb1=['Plain Number 1','Page number bottom left.'];EX.pnb2=['Plain Number 2','Page number bottom centre.'];EX.pnb3=['Plain Number 3','Page number bottom right.'];EX.pnt1=['Plain Number 1','Page number top left.'];EX.pnt2=['Plain Number 2','Page number top centre.'];EX.pnt3=['Plain Number 3','Page number top right.'];
+['tl','tc','tr','bl','bc','br'].forEach(p=>EX['pnw-'+p]=[({t:'Top',b:'Bottom'}[p[0]])+' '+({l:'left',c:'centre',r:'right'}[p[1]]),'Puts the page number here.']);
+EX.sortok=['OK','Sorts the selected paragraphs.'];EX.paraok=['OK','Applies the paragraph settings.'];EX.wccheck=['Check','Checks your answer.'];
+
+const MCQ=[['A','In the order you cited them in your writing'],['B','By year, newest first'],['C','A to Z by the first author\'s surname'],['D','Books first, then journal articles']];
+const H1=['p1','p2','rh'],H2=['e1','e2','s1','s2'];
+const TXT={
+ title:'FDY3001 Portfolio',
+ sid:'Student ID: 1234567',
+ p1:'Part 1: Reflective Diary',
+ e1:'Entry 1: Joining my first live class',
+ p1a:'Before my first live class I felt nervous about speaking in front of people I had never met. Gibbs (1988) suggests starting a reflection with feelings, and I can see that mine came from not knowing what to expect. When I typed one question in the chat, the lecturer thanked me, and I felt confident enough to speak out loud the next week.',
+ e2:'Entry 2: Planning my study week',
+ p1b:'In my first two weeks I left most of my reading until Sunday night. Bandura (1997) explains that self-efficacy grows through small successes, so I now plan two short study sessions on weekday evenings and tick them off. Believing that my ability can grow also helps me keep going when a task feels hard (Blackwell {E0}, 2007).',
+ p2:'Part 2: Mini-Research Project',
+ s1:'Step 1: Locating sources',
+ p2a:'I searched the Arden library using the keywords growth mindset AND academic success. I limited the results to peer-reviewed articles from the last ten years, which cut thousands of results down to a list I could read. I took a screenshot at each stage of the search.',
+ s2:'Step 2: Evaluating sources',
+ p2b:'Blackwell {E1} (2007) followed students over two years of school and found that those who believed intelligence can grow achieved higher maths grades. The study is relevant to my topic, it was published in a respected peer-reviewed journal and the authors are university researchers, so I judged it to be a reliable source.',
+ rh:'Reference List'
+};
+const ORDER=['title','sid','tocslot','p1','e1','p1a','e2','p1b','p2','s1','p2a','s2','p2b','rh'];
+const REFS=['Bandura, A., (1997). <i>Self-Efficacy: The Exercise of Control</i>. New York: W.H. Freeman and Company.','Blackwell, L.S., Trzesniewski, K.H. and Dweck, C.S., (2007). Implicit theories of intelligence predict achievement across an adolescent transition: A longitudinal study and an intervention. <i>Child Development</i> [online], 78 (1), pp. 246-263.','Gibbs, G., (1988). <i>Learning by Doing: A Guide to Teaching and Learning Methods</i>. Oxford: Further Education Unit.'];
+const plain=s=>String(s).replace(/\{E\d\}/g,'et al.').replace(/<[^>]+>/g,'');
+const BODY1=wc(plain(TXT.p1a))+wc(plain(TXT.p1b));
+const TOTAL=ORDER.filter(k=>TXT[k]).reduce((a,k)=>a+wc(plain(TXT[k])),0)+REFS.reduce((a,r)=>a+wc(plain(r)),0);
+const fresh=()=>({style:{},bold:{},sel:[],all:false,caret:null,selE:null,it:{},toc:false,ls:1,after:0,before:0,pos:null,hf:false,brk:false,order:[2,0,1],sorted:false,pick:[],mcok:false,mcbad:[],hang:false,para:null,auto:false,fname:null,folder:null,loc:null,making:false,inF:false,saved:false,named:false,flyLoc:null,moved:false,cloud:false,right:false});
+
+const vname=v=>v==='web'?'Word for the web':'desktop Word';
+const w={m:fresh(),tab:'Home',view:'doc',menu:null,dlg:null,step:0,auto:false,title:'Document',fb:'',fbk:'',bsel:null,ctx:null,lastSel:0,total:TOTAL,streak:0,fly:false,flyMove:false,focusSel:null,cvTop:0};
+w.el=$('#win');w.taskEl=$('#mp');
+let phase='play',advT=null,howOpen=false;
+
+const tocHTML=D=>{const hs=ORDER.filter(k=>D.style[k]==='h1'||D.style[k]==='h2');return `<div class="toc"><div class="tt">Contents</div>${hs.length?hs.map(k=>`<div class="r ${D.style[k]==='h2'?'l2':''}"><span>${TXT[k]}</span><span></span><span>${k==='rh'&&D.brk?2:1}</span></div>`).join(''):'<div>No table of contents entries found. Use Heading styles first.</div>'}</div>`};
+function docHTML(){
+ const D=w.m,web=ver==='web';
+ const lh=D.ls>=2?2.45:D.ls>=1.5?1.95:D.ls>=1.15?1.5:1.18,mb=Math.round(D.after*1.33);
+ const et=t=>t.replace(/\{E(\d)\}/g,(x,n)=>`<span class="etal${D.it[n]?' it':''}${D.selE==n?' selbg':''}" data-e="${n}">et al.</span>`);
+ const line=k=>{
+  if(k==='tocslot'){if(D.toc)return tocHTML(D);const c=D.caret==='tocslot';return `<p class="${c?'caretline':''}" data-k="tocslot" style="line-height:${lh};margin:0 0 ${mb}px">${c?'<span class="caret"></span>':''}&nbsp;</p>`}
+  const s=D.style[k]||'n',on=D.all||D.sel.includes(k);
+  const cls=[k==='title'?'ttlst':'',s==='h1'?'h1':s==='h2'?'h2':'',D.bold[k]?'b':'',D.caret===k?'caretline':''].join(' ').trim();
+  const mt=s==='h1'?16:s==='h2'?8:0,t=et(TXT[k]);
+  return `<p class="${cls}" data-k="${k}" style="line-height:${k==='title'?1.2:lh};margin:${mt}px 0 ${k==='title'?6:mb}px">${D.caret===k?'<span class="caret"></span>':''}${on?`<span class="selbg">${t}</span>`:t}</p>`};
+ const ron=D.all||D.sel.includes('refs');
+ const refs=`<div class="refs">${D.order.map(i=>`<p class="ref${D.hang?' hang':''}" data-ref="${i}" style="line-height:${lh};margin:0 0 ${mb}px">${ron?`<span class="selbg">${REFS[i]}</span>`:REFS[i]}${web&&D.pick.includes(i)&&!D.sorted?` <b class="pkm">✓${D.pick.indexOf(i)+1}</b>`:''}</p>`).join('')}</div>`;
+ const ftr=n=>D.pos?`<div class="ftr${D.pos[0]==='t'?' tp':''}${D.hf?' ed':''}"><span class="pgn" style="text-align:${{l:'left',c:'center',r:'right'}[D.pos[1]]}">${n}</span></div>`:'';
+ const pre=ORDER.slice(0,-1).map(line).join(''),rh=line('rh');
+ return D.brk?`<div class="sheet one">${pre}<div class="pbm">Page Break</div>${ftr(1)}</div><div class="sheet one">${rh}${refs}${ftr(2)}</div>`:`<div class="sheet one">${pre}${rh}${refs}${ftr(1)}</div>`;
+}
+const selCount=D=>D.all?TOTAL:D.sel.reduce((a,k)=>a+(k==='refs'?REFS.reduce((b,r)=>b+wc(plain(r)),0):wc(plain(TXT[k]||''))),0)+(D.selE!=null?2:0);
+
+function backstage(){
+ const D=w.m;
+ const items=ver==='desk'?[['bs-home','Home'],['bs-new','New'],['bs-open','Open'],['bs-info','Info'],['save','Save'],['saveas',D.auto?'Save a Copy':'Save As'],['bs-print','Print'],['bs-share','Share'],['bs-export','Export'],['bs-close','Close'],['bs-acc','Account'],['bs-opt','Options']]:[['bs-new','New'],['bs-open','Open'],['bs-info','Info'],['saveacopy','Save a copy'],['bs-dl','Download a copy'],['bs-rename','Rename'],['bs-print','Print'],['bs-share','Share'],['bs-about','About']];
+ let c;
+ if(w.bsel==='saveas'&&ver==='desk')c=`<h3>${D.auto?'Save a Copy':'Save As'}</h3><div class="locs"><div>${[['loc-rec','Recent','browse'],['loc-od','OneDrive – Arden University','odc'],['loc-pc','This PC','pc'],['loc-add','Add a Place','addpl'],['loc-br','Browse','browse']].map(l=>`<button type="button" class="loc ${D.loc===(l[0]==='loc-od'?'od':l[0])?'on':''}" data-cmd="${l[0]}">${ic(l[2])}${l[1]}</button>`).join('')}</div><div>${D.loc==='od'?`<p style="margin-top:0">${ic('odc',16)} OneDrive – Arden University${D.inF?' › '+esc(D.folder):''}</p>${D.inF?`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input class="fin" data-type="fname" placeholder="Enter file name here" value="${esc(D.typed_fname||'')}"><button type="button" class="dbtn blue" data-cmd="dosave">Save</button></div><p style="color:#616161">Word Document (*.docx)</p>`:`<button type="button" class="lnk" data-cmd="newfolder">${ic('folder',16)} New Folder</button>`}${D.making&&!D.inF?`<div style="display:flex;gap:6px;margin:6px 0"><input class="fin" data-type="folder" placeholder="New folder name" value="${esc(D.typed_folder||'')}"><button type="button" class="dbtn blue" data-cmd="foldok">Create</button></div>`:''}${D.inF?'':`<div style="margin-top:6px">${['Documents','Microsoft Teams Chat Files','Recordings'].map(f=>`<div class="fld">${ic('folder',18)}${f}</div>`).join('')}${D.folder?`<button type="button" class="fld" data-cmd="openfolder">${ic('folder',18)}<b>${esc(D.folder)}</b></button>`:''}</div>`}`:D.loc?`<p>Files saved here stay on this computer only, and AutoSave will not work. Choose <b>OneDrive – Arden University</b>.</p>`:'<p>Choose where to save.</p>'}</div></div>`;
+ else if(w.bsel==='saveacopy')c='<h3>Save a copy</h3><p>Makes a second copy of this file in a OneDrive folder you choose. Your original keeps saving automatically. (Some versions call this <b>Create a copy</b>.)</p>';
+ else c=`<h3>${ver==='desk'?'Good afternoon':'File'}</h3><p>${ver==='desk'?'This is the File tab (Backstage view). Save, Save As, Print and Export live here.':'Word for the web has no Save button: it saves automatically. Use Save a copy or Download a copy for extra copies.'}</p>`;
+ return `<div class="bs"><nav class="bsn"><button type="button" data-cmd="back" aria-label="Back to document">${ic('back')}</button>${items.map(i=>`<button type="button" data-cmd="${i[0]}" class="${w.bsel===i[0]?'on':''}">${i[1]}</button>`).join('')}</nav><div class="bsc">${c}</div></div>`;
+}
+function flyout(){
+ if(ver!=='web'||!w.fly)return '';const D=w.m;
+ const loc='My files'+(D.moved?' › '+esc(D.folder):'');
+ const pick=w.flyMove?`<div class="pick"><div class="ph">Move to: <b>My files${D.flyLoc?' › '+esc(D.flyLoc):''}</b></div>${['Documents','Microsoft Teams Chat Files','Recordings'].map(f=>`<div class="fld">${ic('folder',18)}${f}</div>`).join('')}${D.folder?`<button type="button" class="fld${D.flyLoc?' on':''}" data-cmd="pickfolder">${ic('folder',18)}<b>${esc(D.folder)}</b></button>`:''}${D.making?`<div style="display:flex;gap:6px;margin:6px 0"><input class="fin" data-type="folder" placeholder="Folder name" value="${esc(D.typed_folder||'')}"><button type="button" class="dbtn blue" data-cmd="foldok">Create</button></div>`:''}<div class="pft"><button type="button" class="lnk" data-cmd="newfolder">+ New folder</button><button type="button" class="dbtn blue" data-cmd="movehere">Move here</button></div></div>`:'';
+ return `<div class="fly" role="dialog" aria-label="File name and location"><div class="fh">File Name</div><div class="frow"><input class="fin" data-type="title" placeholder="Type a file name" value="${esc(D.typed_title!=null?D.typed_title:(D.fname||'Document'))}"><button type="button" class="dbtn blue tick" data-cmd="nameok" aria-label="Save the name">✓</button></div><div class="fh">Location</div><button type="button" class="floc" data-cmd="flyloc">${ic('odc',18)}<span>${loc}</span><span class="chv">›</span></button>${pick}<div class="vh">Version History</div></div>`;
+}
+function render(){
+ const web=ver==='web',D=w.m;
+ w.title=D.fname||(web?'Document':'Document1');w.auto=!!D.auto;w.pages=D.brk?2:1;w.paras=17;
+ const old=w.el.querySelector('.cv');if(old&&w.keep)w.cvTop=old.scrollTop;w.keep=true;
+ let body;
+ if(w.view==='back')body=backstage();
+ else{const rb=web?(WEB[w.tab]||WEB.Home)(w):(DESK[w.tab]||DESK.Home)(w);w.total=TOTAL;w.lastSel=D.all?0:selCount(D);if(D.all)w.lastSel=TOTAL;body=`<div class="${web?'wrib':'rib'}" role="tabpanel">${rb}</div><div class="cv">${docHTML()}</div>${statusBar(w)}`}
+ w.el.className='win '+(web?'web':'desk');
+ const top=(web?webTop(w):deskTop(w))+tabRow(w)+'<div style="height:'+(w.view==='back'?0:4)+'px"></div>';
+ w.el.innerHTML=top+body+flyout()+dialog(w)+(w.menu?`<div class="menu" style="left:${w.menu.x}px;top:${w.menu.y}px">${MENUS[w.menu.id](w)}</div>`:'');
+ const cv=w.el.querySelector('.cv');
+ if(cv){cv.scrollTop=w.cvTop;if(w.focusSel){const t=cv.querySelector(w.focusSel);if(t){const r=t.getBoundingClientRect(),q=cv.getBoundingClientRect();cv.scrollTop+=r.top-q.top-Math.max(20,q.height*.25)}w.focusSel=null}}
+ renderTask();
+}
+
+/* ---------- missions ---------- */
+const FL=(w,a)=>!w.fly?['title']:a;
+const allIn=(ks,f)=>ks.every(f);
+const M=[
+{id:'save',t:'Save it in a module folder',done:'Saved in your module folder',
+ why:'The Portfolio is still an unsaved file called Document. Lost work is the most common Portfolio disaster, so save it in a folder for this module in your Arden OneDrive first.',
+ finish:D=>Object.assign(D,{saved:true,named:true,moved:true,cloud:true,auto:true,fname:S.fname||'Smith_FDY3001_Portfolio',folder:'Module 1',flyLoc:'Module 1',loc:'od',inF:true}),
+ steps:v=>v==='desk'?[
+  {t:'Click the <b>File</b> tab (top left of the ribbon).',path:['tab:File'],ok:w=>w.view==='back'},
+  {t:'Click <b>Save As</b>.',path:['tab:File','saveas'],ok:w=>w.view==='back'&&w.bsel==='saveas'},
+  {t:'Choose <b>OneDrive – Arden University</b>, not This PC.',path:['tab:File','saveas','loc-od'],ok:w=>w.m.loc==='od'},
+  {t:'Click <b>New Folder</b>.',path:['tab:File','saveas','loc-od','newfolder'],ok:w=>w.m.making||!!w.m.folder},
+  {t:'Type a name for your module folder, like <b>Module 1</b>, then click <b>Create</b>.',val:'Module 1',f:'folder',path:['tab:File','saveas','sel:[data-type=folder]','foldok'],hint:w=>w.view!=='back'?['tab:File','saveas']:(w.m.typed_folder||'').trim()?['foldok']:['sel:[data-type=folder]'],ok:w=>!!w.m.folder},
+  {t:'Click your new folder to open it.',path:['tab:File','saveas','openfolder'],ok:w=>w.m.inF},
+  {t:'Type a clear file name, like <b>Smith_FDY3001_Portfolio</b> (use your own surname), then click <b>Save</b>.',val:'Smith_FDY3001_Portfolio',f:'fname',path:['tab:File','saveas','sel:[data-type=fname]','dosave'],hint:w=>w.view!=='back'?['tab:File','saveas']:(w.m.typed_fname||'').trim()?['dosave']:['sel:[data-type=fname]'],ok:w=>w.m.saved},
+  {t:'Last step: switch <b>AutoSave</b> on (top left corner). Now every change saves itself.',path:['autosave'],ok:w=>w.m.auto}
+ ]:[
+  {t:'The Portfolio is still called <b>Document</b>. Click the name <b>Document</b> at the top of the window.',path:['title'],ok:w=>w.fly},
+  {t:'Type a clear file name, like <b>Smith_FDY3001_Portfolio</b> (use your own surname). Then press <b>Enter</b> or click the tick.',val:'Smith_FDY3001_Portfolio',f:'title',path:['title','sel:[data-type=title]','nameok'],hint:w=>FL(w,(w.m.typed_title||'').trim()&&!/^document$/i.test(w.m.typed_title.trim())?['nameok']:['sel:[data-type=title]']),ok:w=>w.m.named},
+  {t:'Now put it in a module folder. Click the <b>Location</b> box (it says <b>My files</b>).',path:['title','flyloc'],hint:w=>FL(w,['flyloc']),ok:w=>w.flyMove||w.m.moved},
+  {t:'Click <b>+ New folder</b>.',path:['title','flyloc','newfolder'],hint:w=>FL(w,w.flyMove?['newfolder']:['flyloc']),ok:w=>w.m.making||!!w.m.folder},
+  {t:'Type a name for your module folder, like <b>Module 1</b>, then click <b>Create</b>.',val:'Module 1',f:'folder',path:['title','flyloc','sel:[data-type=folder]','foldok'],hint:w=>FL(w,!w.flyMove?['flyloc']:!w.m.making?['newfolder']:(w.m.typed_folder||'').trim()?['foldok']:['sel:[data-type=folder]']),ok:w=>!!w.m.folder},
+  {t:'Click your new folder.',path:['title','flyloc','pickfolder'],hint:w=>FL(w,w.flyMove?['pickfolder']:['flyloc']),ok:w=>!!w.m.flyLoc},
+  {t:'Click <b>Move here</b>.',path:['title','flyloc','movehere'],hint:w=>FL(w,w.flyMove?['movehere']:['flyloc']),ok:w=>w.m.moved},
+  {t:'Last step: click the <b>cloud with a green tick</b> next to the file name. Word for the web saves by itself, and this shows that it is saved.',path:['cloud'],ok:w=>w.m.cloud}
+ ],
+ web:`<ol><li>Click the file name at the top, type a new name and press Enter.</li><li>Click <b>Location</b> › <b>+ New folder</b> › name it for the module (for example <b>Module 1</b>) › pick the folder › <b>Move here</b>.</li><li>Or start in the right place: <span class="path">OneDrive › My files › + Add new › Folder</span>, open it, then <span class="path">+ Add new › Word document</span>.</li><li>There is no Save button. The cloud with a tick shows your work is saved.</li></ol>`,
+ desk:`<ol><li><kbd>Ctrl</kbd>+<kbd>S</kbd> or <span class="path">File › Save As</span>.</li><li>Choose <b>OneDrive – Arden University</b> (not This PC).</li><li><b>New Folder</b> › name it for the module (for example <b>Module 1</b>) › open it › type a file name › <b>Save</b>.</li><li>Switch <b>AutoSave</b> on. It only works for files saved in OneDrive.</li></ol>`},
+
+{id:'heads',t:'Turn the headings into real headings',done:'Headings set up and bold',
+ why:'Word only knows a line is a heading if it has a Heading style. Then it can build your contents page. The three main headings are highlighted for you.',
+ setup:D=>{D.sel=H1.slice()},focus:'.selbg',
+ finish:D=>{H1.forEach(k=>{D.style[k]='h1';D.bold[k]=true});H2.forEach(k=>{D.style[k]='h2';D.bold[k]=true})},
+ steps:v=>[
+  {t:v=>`Part 1, Part 2 and Reference List are highlighted. On the <b>Home</b> tab, open <b>Styles</b>${v==='web'?' (the box that says <b>Normal</b>)':''} and choose <b>Heading 1</b>.`,path:['tab:Home','styles','st-h1'],ok:w=>allIn(H1,k=>w.m.style[k]==='h1')},
+  {t:'Keep them highlighted and make them bold: click <b>B</b> (Bold) or press <kbd>Ctrl</kbd>+<kbd>B</kbd>.',path:['tab:Home','bold'],ok:w=>allIn(H1,k=>w.m.bold[k])},
+  {enter:w=>{w.m.sel=H2.slice();w.focusSel='.selbg'},t:'Now the four sub-headings are highlighted (Entry 1, Entry 2, Step 1 and Step 2). Make them <b>Heading 2</b>.',path:['tab:Home','styles','st-h2'],ok:w=>allIn(H2,k=>w.m.style[k]==='h2')},
+  {t:'Make the sub-headings bold too.',path:['tab:Home','bold'],ok:w=>allIn(H2,k=>w.m.bold[k])}
+ ],
+ web:`<ol><li>Click in a heading (hold <kbd>Ctrl</kbd> and drag to select several).</li><li>Open the <b>Styles</b> box on Home (it says <b>Normal</b>) › <b>Heading 1</b> for Part 1, Part 2 and Reference List, <b>Heading 2</b> for sub-headings.</li><li>Bold them: <kbd>Ctrl</kbd>+<kbd>B</kbd>. Bold on its own does <b>not</b> make a heading.</li></ol>`,
+ desk:`<ol><li>Click in a heading (hold <kbd>Ctrl</kbd> and drag to select several).</li><li><span class="path">Home › Styles › Heading 1</span> or <b>Heading 2</b>.</li><li>Bold them: <kbd>Ctrl</kbd>+<kbd>B</kbd>. To bold every heading at once: right-click <b>Heading 1</b> in Styles › <b>Modify</b> › <b>B</b> › OK.</li></ol>`},
+
+{id:'toc',t:'Add a table of contents',done:'Table of contents added',
+ why:'A contents page shows your marker the shape of your Portfolio at a glance. Word builds it from your headings, which is why headings came first.',
+ setup:D=>{D.caret='tocslot'},focus:'.caret',
+ finish:D=>{D.toc=true},
+ steps:v=>[
+  {t:'The cursor is blinking on the empty line under the Student ID. That is where the contents will go. Open the <b>References</b> tab.',path:['tab:References'],ok:w=>w.tab==='References'||w.m.toc},
+  {t:v=>`Click <b>Table of Contents</b>, then choose <b>${v==='web'?'Insert Table of Contents':'Automatic Table 1'}</b>.`,path:v=>['tab:References','toc',v==='web'?'tocweb':'toc1'],ok:w=>w.m.toc}
+ ],
+ web:`<ol><li>Click where the contents should go (under your title).</li><li><span class="path">References › Table of Contents › Insert Table of Contents</span>.</li><li>Changed a heading later? <span class="path">References › Table of Contents › Update Table of Contents</span>.</li></ol>`,
+ desk:`<ol><li>Click where the contents should go (under your title).</li><li><span class="path">References › Table of Contents › Automatic Table 1</span>.</li><li>After edits: <span class="path">References › Update Table › Update entire table</span>.</li></ol>`},
+
+{id:'spacing',t:'Double spacing and a gap between paragraphs',done:'Double spaced, with a gap after each paragraph',
+ why:'The lines are squashed together. Double spacing makes your work easier to read and leaves room for feedback. The whole document is already selected for you (it is highlighted).',
+ setup:D=>{D.all=true},
+ finish:D=>{D.ls=2;D.after=12},
+ steps:v=>[
+  {t:v=>v==='web'?'Open the <b>Layout</b> tab, click <b>•••</b> (More options) and choose <b>Paragraph Options</b>. Set <b>Line spacing</b> to <b>Double</b>, then click <b>OK</b>.':'On the <b>Home</b> tab, click the <b>Line and Paragraph Spacing</b> button (lines with an up and down arrow) and choose <b>2.0</b>.',
+   path:v=>v==='web'?['tab:Layout','lmore','paraopt','sel:[data-f=lsp]','paraok']:['tab:Home','lsmenu','ls2'],
+   hint:(w,v)=>{if(v!=='web')return ['tab:Home','lsmenu','ls2'];if(w.dlg){const s=w.el.querySelector('[data-f=lsp]');return s&&s.value==='double'?['paraok']:['sel:[data-f=lsp]']}return ['tab:Layout','lmore','paraopt']},ok:w=>w.m.ls===2},
+  {t:'Now add a gap after each paragraph. On the <b>Layout</b> tab, click the up arrow next to <b>Spacing After</b> twice, so it says <b>12 pt</b>. (Or type 12 in the box and press Enter.)',val:'12',spin:'spa',path:['tab:Layout','sel:[data-spin=spa]'],hint:w=>w.tab==='Layout'?['sel:[data-spinbtn=spa][data-d="6"]']:['tab:Layout'],ok:w=>w.m.after===12}
+ ],
+ web:`<ol><li>Select all: <kbd>Ctrl</kbd>+<kbd>A</kbd>.</li><li><span class="path">Layout › ••• › Paragraph Options</span> › Line spacing: <b>Double</b> › OK.</li><li><span class="path">Layout › Spacing After</span>: 12 pt. Check the PFUS Workbook on iLearn for the settings your module expects.</li></ol>`,
+ desk:`<ol><li>Select all: <kbd>Ctrl</kbd>+<kbd>A</kbd>.</li><li><span class="path">Home › Line and Paragraph Spacing › 2.0</span>, or <kbd>Ctrl</kbd>+<kbd>2</kbd>.</li><li><span class="path">Layout › Spacing After</span>: 12 pt. Check the PFUS Workbook on iLearn for the settings your module expects.</li></ol>`},
+
+{id:'pagenum',t:'Add page numbers',done:'Page numbers on every page',
+ why:'Page numbers help your marker find their way around, and your contents page uses them.',
+ finish:D=>{D.pos='br'},
+ steps:v=>[
+  {t:v=>`Open the <b>Insert</b> tab and click <b>${v==='web'?'Page Numbers':'Page Number'}</b>.`,path:['tab:Insert','pagenum'],ok:(w,e)=>e.id==='pagenum'},
+  {t:v=>v==='web'?'Choose <b>Bottom right</b>.':'Choose <b>Bottom of Page</b>, then <b>Plain Number 3</b> (bottom right).',path:v=>v==='web'?['tab:Insert','pagenum','pnw-br']:['tab:Insert','pagenum','pn-bottom','pnb3'],ok:w=>!!w.m.pos&&w.m.pos[0]==='b'},
+  {t:v=>v==='web'?'The number is in the footer and you are still editing the footer. Click anywhere in the writing to go back to it.':'Click <b>Close Header and Footer</b> (far right of the ribbon) to go back to your writing.',path:v=>v==='web'?['sel:.sheet [data-ref]']:['tab:Header & Footer','closehf'],ok:w=>!!w.m.pos&&!w.m.hf}
+ ],
+ web:`<ol><li><span class="path">Insert › Page Numbers</span>.</li><li>Pick a position, such as bottom right.</li><li>Click back in your writing to leave the footer.</li></ol>`,
+ desk:`<ol><li><span class="path">Insert › Page Number › Bottom of Page › Plain Number 3</span>.</li><li><b>Close Header and Footer</b>, or double-click the page.</li></ol>`},
+
+{id:'pbreak',t:'Start the Reference List on a new page',done:'Reference List starts on a new page',
+ why:'Your Reference List should start at the top of a new page. A page break keeps it there, even when you add or delete writing above it. Pressing Enter lots of times does not.',
+ setup:D=>{D.caret='rh'},focus:'.caret',
+ finish:D=>{D.brk=true},
+ steps:v=>[
+  {t:'The cursor is blinking at the start of the <b>Reference List</b> heading. Open the <b>Insert</b> tab.',path:['tab:Insert'],ok:w=>w.tab==='Insert'||w.m.brk},
+  {t:'Click <b>Page Break</b>. (Keyboard shortcut: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.)',path:['tab:Insert','pagebreak'],ok:w=>w.m.brk}
+ ],
+ web:`<ol><li>Click at the start of <b>Reference List</b>.</li><li><span class="path">Insert › Page Break</span>, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li><li>Never press Enter lots of times to reach a new page.</li></ol>`,
+ desk:`<ol><li>Click at the start of <b>Reference List</b>.</li><li><span class="path">Insert › Page Break</span>, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li><li>Never press Enter lots of times to reach a new page.</li></ol>`},
+
+{id:'refs',t:'Sort the references and add a hanging indent',done:'References in A to Z order with a hanging indent',
+ why:'References go in A to Z order by the first author\'s surname, and a hanging indent makes each one easy to spot. The three references are highlighted for you, and they are out of order.',
+ setup:D=>{D.sel=['refs']},focus:'.refs',
+ finish:D=>{D.order=[0,1,2];D.sorted=true;D.hang=true},
+ steps:v=>[
+  {t:'Quick question first. In AU Harvard, what order should the references in your Reference List go in?',extra:w=>`<div class="mc">${MCQ.map(o=>`<button type="button" class="mco${w.m.mcbad.includes(o[0])?' bad':''}" data-cmdx="mc-${o[0]}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['mc-A','mc-B','mc-C','mc-D'],hint:()=>['sel:[data-cmdx=mc-C]'],ok:w=>w.m.mcok,okfb:v=>v==='web'?'✓ Correct: A to Z by the first author\'s surname. Word for the web has no Sort button, so we have put them in order for you. In your own Portfolio, cut and paste them into order.':'✓ Correct: A to Z by the first author\'s surname. Now let Word sort them for you.'},
+  ...(v==='desk'?[{t:'On the <b>Home</b> tab, click <b>Sort</b> (A Z with an arrow, in the Paragraph group), then click <b>OK</b>.',path:['tab:Home','sort','sortok'],ok:w=>w.m.sorted}]:[]),
+  {t:v=>v==='web'?'Now the hanging indent. Open <b>Layout</b>, click <b>•••</b> and choose <b>Paragraph Options</b>. Set <b>Special</b> to <b>Hanging</b>, then click <b>OK</b>.':'Now the hanging indent. Click the tiny <b>↘ arrow</b> at the bottom right of the <b>Paragraph</b> group on Home. Set <b>Special</b> to <b>Hanging</b>, then click <b>OK</b>.',
+   path:v=>v==='web'?['tab:Layout','lmore','paraopt','sel:[data-f=special]','paraok']:['tab:Home','paradlg','sel:[data-f=special]','paraok'],
+   hint:(w,v)=>{if(w.dlg){const s=w.el.querySelector('[data-f=special]');return s&&s.value==='hanging'?['paraok']:['sel:[data-f=special]']}return v==='web'?['tab:Layout','lmore','paraopt']:['tab:Home','paradlg']},ok:w=>w.m.hang}
+ ],
+ web:`<ol><li>Put the references in A to Z order by the first author's surname (cut and paste).</li><li>Select them › <span class="path">Layout › ••• › Paragraph Options</span> › Special: <b>Hanging</b> › OK.</li></ol>`,
+ desk:`<ol><li>Select the references › <span class="path">Home › Sort</span> › Paragraphs, Text, Ascending › OK.</li><li>Paragraph group ↘ › Special: <b>Hanging</b>, By 1.27 cm › OK. Shortcut: <kbd>Ctrl</kbd>+<kbd>T</kbd>.</li></ol>`},
+
+{id:'italic',t:'Put et al. in italics',done:'Every et al. in your writing is in italics',
+ why:'In AU Harvard, et al. goes in italics when you cite a source with several authors. The first one, in Entry 2, is highlighted for you.',
+ setup:D=>{D.selE=0},focus:'.etal.selbg',
+ finish:D=>{D.it={0:true,1:true}},
+ steps:v=>[
+  {t:'Click <b>Italic</b> (the slanted <i>I</i> on the Home tab), or press <kbd>Ctrl</kbd>+<kbd>I</kbd>.',path:['tab:Home','italic'],ok:w=>!!w.m.it[0]},
+  {enter:w=>{w.m.selE=1;w.focusSel='.etal.selbg'},t:'Now the <b>et al.</b> in Part 2 is highlighted. Make it italic too.',path:['tab:Home','italic'],ok:w=>!!w.m.it[1]}
+ ],
+ web:`<ol><li>Double-click <b>et</b>, then hold <kbd>Shift</kbd> and click after <b>al.</b></li><li><kbd>Ctrl</kbd>+<kbd>I</kbd> or <span class="path">Home › I</span>.</li></ol>`,
+ desk:`<ol><li>Select <b>et al.</b></li><li><kbd>Ctrl</kbd>+<kbd>I</kbd> or <span class="path">Home › I</span>.</li><li>Lots to fix? <span class="path">Home › Replace</span>: find et al., replace with et al. › More › Format › Font › Italic › Replace All.</li></ol>`},
+
+{id:'count',t:'Check the word count without headings',done:'Word count checked',
+ why:'Part 1 should be about 1,000 words. To see the word count without the title, headings and references, you must first highlight only the body text (the paragraphs you wrote), as shown here: the two Part 1 paragraphs are highlighted, but not their headings.',
+ setup:D=>{D.sel=['p1a','p1b']},focus:'.selbg',
+ finish:D=>{D.right=true},
+ steps:v=>[
+  {t:'To see the word count without the title, headings and references, you must first highlight all the body text, as shown in the example here. Because only the body text is highlighted, the bottom left of the window now says <b>x of y words</b>: x is the body text only. For more detail, open the <b>Review</b> tab and click <b>Word Count</b>.',path:['tab:Review','wordcount'],ok:(w,e)=>e.id==='wordcount'},
+  {t:'How many words are in the highlighted Part 1 paragraphs? Type the number here and click <b>Check</b>.',val:String(BODY1),f:'wcans',extra:w=>`<div class="ansrow"><input class="ans" data-type="wcans" inputmode="numeric" aria-label="Number of words" value="${esc(w.m.typed_wcans||'')}"><button type="button" class="pbtn" data-cmdx="wccheck">Check</button></div>`,path:['sel:[data-type=wcans]','sel:[data-cmdx=wccheck]'],hint:w=>(w.m.typed_wcans||'').trim()?['sel:[data-cmdx=wccheck]']:['sel:[data-type=wcans]'],ok:w=>w.m.right}
+ ],
+ web:`<ol><li>The status bar at the bottom shows the total. Not there? <span class="path">Review › Word Count ▾ › Show Word Count</span>.</li><li>First highlight only the body text: hold <kbd>Ctrl</kbd> (Mac: <kbd>Cmd</kbd>) and drag across each paragraph, skipping the title, headings and Reference List. Or count each part and add them up.</li><li>The count changes to <b>x of y words</b>. The first number is your body text.</li></ol>`,
+ desk:`<ol><li>The status bar at the bottom shows the total. Click it for the Word Count box.</li><li>First highlight only the body text: hold <kbd>Ctrl</kbd> (Mac: <kbd>Cmd</kbd>) and drag across each paragraph, skipping the title, headings and Reference List.</li><li>The count changes to <b>x of y words</b>. The first number is your body text.</li></ol>`}
+];
+
+/* ---------- engine ---------- */
+const T=s=>typeof s.t==='function'?s.t(ver):s.t;
+const pathOf=s=>typeof s.path==='function'?s.path(ver):(s.path||[]);
+const stepsOf=()=>M[S.mi]?M[S.mi].steps(ver):[];
+const stepNow=()=>phase==='play'?stepsOf()[w.step]:null;
+const hintTarget=()=>{const s=stepNow();if(!s)return null;const list=s.hint?s.hint(w,ver):pathOf(s);for(let i=list.length-1;i>=0;i--){const e=resolve(w,list[i]);if(e)return e}return null};
+const TG=D=>D.all?ORDER.filter(k=>k!=='tocslot'):D.sel.filter(k=>k!=='refs');
+
+function act(ev){
+ const D=w.m,id=ev.id,web=ver==='web';
+ const no=m=>{w.fb=m;w.fbk='no'};
+ if(ev.kind==='cmd'){
+  if(id==='loc-od')D.loc='od';else if(/^loc-/.test(id))D.loc=id;
+  if(id==='newfolder'||id==='odfolder')D.making=true;
+  if(id==='foldok'){const v=(D.typed_folder||'').trim();if(v&&!/^new folder$/i.test(v)){D.folder=v;D.making=false}else no('Type a name for the folder first, such as <b>Module 1</b>.')}
+  if(id==='openfolder')D.inF=true;
+  if(id==='dosave'){const f=(D.typed_fname||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Portfolio</b>.');else{D.saved=true;D.fname=f;S.fname=f;save();w.view='doc';w.tab='Home';w.bsel=null}}
+  if(id==='title'&&web){w.fly=!w.fly;if(!w.fly)w.flyMove=false}
+  if(id==='nameok'){const f=(D.typed_title||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Portfolio</b>.');else{D.named=true;D.fname=f;S.fname=f;save()}}
+  if(id==='flyloc')w.flyMove=true;
+  if(id==='pickfolder')D.flyLoc=D.folder;
+  if(id==='movehere'){if(D.flyLoc){D.moved=true;w.flyMove=false}else no(D.folder?'First click your <b>'+esc(D.folder)+'</b> folder, so Word knows where to move the file.':'First make a folder with <b>+ New folder</b>.')}
+  if(id==='cloud'){D.cloud=true;w.fly=false;w.flyMove=false}
+  if(id==='autosave')D.auto=!D.auto;
+  const st={'st-h1':'h1','st-h2':'h2','st-n':'n','st-ns':'n','st-t':'n'}[id];
+  if(st){const t=TG(D);if(t.length)t.forEach(k=>{if(k!=='title')D.style[k]=st});else no('Nothing is highlighted, so there is nothing to change here.')}
+  if(id==='bold'){const t=TG(D);if(t.length){const all=t.every(k=>D.bold[k]);t.forEach(k=>D.bold[k]=!all)}}
+  if(id==='italic'&&D.selE!=null)D.it[D.selE]=!D.it[D.selE];
+  if(/^(toc1|toc2|tocman|tocweb|tocins)$/.test(id)){if(D.toc){}else if(D.caret==='tocslot'){D.toc=true;w.focusSel='.toc'}else no('First click where the contents should go.')}
+  if(id==='tocrm')D.toc=false;
+  const lv={ls1:1,ls115:1.15,ls15:1.5,ls2:2,ls25:2.5,ls3:3}[id];if(lv){if(D.all)D.ls=lv;else no('Select the whole document first.')}
+  if(id==='rmafter'&&D.all)D.after=0;if(id==='addbefore'&&D.all)D.before=12;
+  if(id==='paraok'&&D.para){const p=D.para;if(D.all){D.ls=p.lsp==='double'?2:p.lsp==='single'?1:p.lsp==='1.5'?1.5:(p.at||1.15);D.before=p.before;D.after=p.after}
+   if(D.sel.includes('refs'))D.hang=p.special==='hanging'}
+  const pp={pnb1:'bl',pnb2:'bc',pnb3:'br',pnt1:'tl',pnt2:'tc',pnt3:'tr'}[id]||(id.startsWith('pnw-')?id.slice(4):null);
+  if(pp){D.pos=pp;D.hf=true;w.focusSel='.ftr';if(!web){w.ctx='Header & Footer';w.tab='Header & Footer'}}
+  if(id==='closehf'){D.hf=false;w.ctx=null;w.tab='Home'}
+  if(id==='pn-rm')D.pos=null;
+  if(id==='pagebreak'){if(D.brk){}else if(D.caret==='rh'){D.brk=true;w.focusSel='.pbm'}else no('First click at the start of the <b>Reference List</b> heading.')}
+  if(id==='sort'&&!D.sel.includes('refs')){w.dlg=null;no('Select the references first.')}
+  if(id==='sortok'&&D.sel.includes('refs')){D.order=[0,1,2];D.sorted=true}
+  if(/^mc-[A-D]$/.test(id)){const L=id.slice(3);if(L==='C'){D.mcok=true;if(web){D.order=[0,1,2];D.sorted=true}}else{if(!D.mcbad.includes(L))D.mcbad.push(L);no({A:'Not quite. That is how numbered styles work, not Harvard.',B:'Not quite. The year does not decide the order in Harvard.',D:'Not quite. All types of source go in one list together.'}[L]+' Try again.');w.streak++;wrongOnce()}}
+  if(id==='wccheck'){const v=parseInt((D.typed_wcans||'').replace(/\D/g,''),10);if(v===BODY1)D.right=true;else{no(v===TOTAL?'That is the whole document, headings and references included. Use the first number in <b>x of y words</b>.':'Not quite. Look at the <b>Words</b> line in the Word Count box, or the first number at the bottom left, and type that.');w.streak++;wrongOnce()}}
+ }
+ if(ev.kind==='spin'){if(D.all){if(ev.id==='spa')D.after=ev.v;if(ev.id==='spb')D.before=ev.v}}
+ if(ev.kind==='doc'){
+  if(D.hf&&ev.body){D.hf=false;w.ctx=null;if(w.tab==='Header & Footer')w.tab='Home'}
+  if(ev.ref!=null&&web&&D.sel.includes('refs')&&!D.sorted){const i=+ev.ref;if(!D.pick.includes(i))D.pick.push(i);if(D.pick.length===3){if(D.pick.join()==='0,1,2'){D.order=[0,1,2];D.sorted=true}else{D.pick=[];no('Not quite A to Z. Start again with <b>Bandura</b>.');wrongOnce();w.streak++}}}
+ }
+ if(ev.kind==='enter'){const id2={folder:'foldok',fname:'dosave',title:'nameok',wcans:'wccheck'}[ev.f];if(id2)act({kind:'cmd',id:id2})}
+}
+function enterStep(){const s=stepNow();if(s&&s.enter)s.enter(w)}
+function fire(_w,ev){
+ if(phase!=='play')return;
+ const s=stepNow();act(ev);
+ if(!s){render();return}
+ if(s.ok(w,ev)){
+  w.step++;w.fb=s.okfb?s.okfb(ver):'✓ '+['Nice!','Spot on.','Great.','Yes!'][w.step%4];w.fbk='yes';w.streak=0;rightOnce();clearHint();
+  enterStep();
+  let g=0;while(stepNow()&&stepNow().ok(w,{kind:'state'})&&g++<8){w.step++;enterStep()}
+  if(w.step>=stepsOf().length){missionDone();return}
+ }else if(ev.kind==='cmd'&&!NEUTRAL.has(ev.id)){
+  const path=pathOf(s).concat(s.hint?s.hint(w,ver):[]);
+  if(!path.includes(ev.id)&&!MENUS[ev.id]&&!DIALOGS[ev.id]){w.streak++;wrongOnce();if(w.fbk!=='no'){w.fb=`That's <b>${esc(nm(ev.id))}</b>. ${esc((EX[ev.id]||['',''])[1])} Not what we need here.`;w.fbk='no'}if(w.streak>=2)w.fb+=' Stuck? Press <b>Hint</b>.'}
+  else if(w.fbk!=='no'){w.fb=EX[ev.id]?'<b>'+esc(nm(ev.id))+'</b>: '+esc(EX[ev.id][1]):'';w.fbk=''}
+ }
+ render();
+}
+function cmd(_w,id,el){
+ const prev=w.menu;w.menu=null;w.fb='';w.fbk='';
+ if(MENUS[id]&&!(prev&&prev.id===id)){
+  const r=el.getBoundingClientRect(),q=w.el.getBoundingClientRect();
+  let x=r.left-q.left,y=r.bottom-q.top+2;
+  if(prev&&el.closest('.menu')){x=prev.x+24;y=r.top-q.top}
+  x=Math.max(4,Math.min(x,q.width-300));w.menu={id,x,y};
+ }
+ if(DIALOGS[id])w.dlg=(id==='paradlg'||id==='lsopts'||id==='paraopt')?'para':id;
+ if(id==='wcclose'||id==='dlgcancel'||id==='sortok')w.dlg=null;
+ if(id==='paraok'){const g=f=>w.el.querySelector(`[data-f="${f}"]`);w.m.para={special:g('special').value,before:parseFloat(g('before').value)||0,after:parseFloat(g('after').value)||0,lsp:g('lsp').value,at:parseFloat(g('at').value)||1.15};w.dlg=null}
+ if(id==='back'){w.view='doc';w.tab='Home';w.bsel=null}
+ if(/^(saveas|saveacopy|bs-)/.test(id))w.bsel=id;
+ if(id==='save'&&ver==='desk'&&!w.m.saved){w.view='back';w.tab='File';w.bsel='saveas'}
+ fire(w,{kind:'cmd',id});
+ const foc=s=>{const i=w.el.querySelector(s);if(i)i.focus({preventScroll:true})};
+ if(id==='title'&&w.fly)foc('[data-type=title]');
+ if(id==='newfolder')foc('[data-type=folder]');
+ if(id==='openfolder')foc('[data-type=fname]');
+}
+
+/* ---------- shortcuts finale ---------- */
+const SC={
+ win:{n:'Windows',k:'Desktop Word on a Windows computer',l:[['Save','Ctrl+S'],['Undo','Ctrl+Z'],['Redo','Ctrl+Y'],['Select all','Ctrl+A'],['Copy / Cut / Paste','Ctrl+C / Ctrl+X / Ctrl+V'],['Bold','Ctrl+B'],['Italic (for <i>et al.</i>)','Ctrl+I'],['Page break','Ctrl+Enter'],['Single spacing','Ctrl+1'],['Double spacing','Ctrl+2'],['Hanging indent','Ctrl+T'],['Heading 1','Ctrl+Alt+1'],['Heading 2','Ctrl+Alt+2'],['Normal text style','Ctrl+Shift+N'],['Find','Ctrl+F'],['Insert a link','Ctrl+K'],['Print','Ctrl+P'],['Check spelling (Editor)','F7']]},
+ mac:{n:'MacBook',k:'Desktop Word on a Mac',l:[['Save','Cmd+S'],['Undo','Cmd+Z'],['Redo','Cmd+Y'],['Select all','Cmd+A'],['Copy / Cut / Paste','Cmd+C / Cmd+X / Cmd+V'],['Bold','Cmd+B'],['Italic (for <i>et al.</i>)','Cmd+I'],['Page break','Cmd+Return'],['Single spacing','Cmd+1'],['Double spacing','Cmd+2'],['Hanging indent','Cmd+T'],['Heading 1','Cmd+Option+1'],['Heading 2','Cmd+Option+2'],['Normal text style','Cmd+Shift+N'],['Find','Cmd+F'],['Insert a link','Cmd+K'],['Print','Cmd+P'],['Check spelling and grammar','Cmd+Option+L']]},
+ web:{n:'Word for the web',k:'Word in your browser. On a Mac, use Cmd in place of Ctrl.',l:[['Save','Not needed: it saves automatically'],['Undo','Ctrl+Z'],['Redo','Ctrl+Y'],['Select all','Ctrl+A'],['Copy / Cut / Paste','Ctrl+C / Ctrl+X / Ctrl+V'],['Bold','Ctrl+B'],['Italic (for <i>et al.</i>)','Ctrl+I'],['Underline','Ctrl+U'],['Align left / centre / right','Ctrl+L / Ctrl+E / Ctrl+R'],['Bulleted list','Ctrl+. (full stop)'],['Find','Ctrl+F'],['Insert a link','Ctrl+K'],['Print','Ctrl+P'],['Next spelling mistake','Alt+F7']]}
+};
+let scTab=null,scAnim=false;
+const keys=k=>k.split(' / ').map(x=>{const m=x.match(/^(\S+\+\S+|F\d+)(.*)$/);return m?m[1].split('+').map(y=>`<kbd>${y}</kbd>`).join('+')+m[2]:x}).join(' / ');
+function shortcutsHTML(){
+ if(!scTab)scTab=ver==='web'?'web':'win';const c=SC[scTab];
+ const an=scAnim;scAnim=false;return `<div class="sc${an?' anim':''}"><h3>Your shortcut cheat sheet</h3><p class="scsay"><b>Pick the one you will use most, then take a screenshot of it</b> so you have it while you write your Portfolio. (Windows: <kbd>Windows</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>. Phone: your usual screenshot buttons.)</p><div class="sctabs" role="tablist">${['mac','win','web'].map(t=>`<button type="button" role="tab" aria-selected="${t===scTab}" data-sc="${t}">${SC[t].n}</button>`).join('')}</div><div class="sccard"><div class="sck">${c.n} <span>${c.k}</span></div><table>${c.l.map(r=>`<tr><td>${r[0]}</td><td>${keys(r[1])}</td></tr>`).join('')}</table><div class="scsrc">From Microsoft's Word keyboard shortcut guides, December 2026.</div></div></div>`;
+}
+function chkHTML(){const n=CL.filter((c,i)=>S.chk[i]).length;return `<div class="sc pchk"><h3>Portfolio checklist</h3><p class="scsay">Now tick these off in your own Portfolio before you submit. Your ticks are saved in this browser. <b>${n} of ${CL.length} done.</b></p><ul class="chk">${CL.map((c,i)=>`<li><label><input type="checkbox" data-ck="${i}" ${S.chk[i]?'checked':''}><span>${c}</span></label></li>`).join('')}</ul><div class="dates"><b>Formative draft</b>Wednesday 6 January 2027, 14:00 UK time (Week 4)<b style="margin-top:8px">Final Portfolio</b>Wednesday 17 February 2027, 14:00 UK time (Week 10)</div></div>`}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ cvs.width=innerWidth;cvs.height=innerHeight;const cols=['#ffe14d','#41a5ee','#ff6b6b','#5fd38d','#c77dff','#ff9f1c','#185abd'];
+ for(let i=0;i<220;i++)parts.push({cf:1,x:Math.random()*innerWidth,y:-10-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3,l:320,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,d:0});
+ if(!fwOn){fwOn=true;requestAnimationFrame(tick)}
+}
+
+/* ---------- mission panel ---------- */
+const CHECK='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderTask(){
+ const P=$('#mp');
+ if(phase==='final'){const o=ver==='web'?'desk':'web';P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">All ${M.length} missions complete</div><h2>Your Portfolio is ready to submit!</h2><p>You saved it, set up headings and contents, fixed the spacing, added page numbers and a page break, sorted the references, used italics for <i>et al.</i> and checked the word count.</p></div></div>${shortcutsHTML()}${chkHTML()}<div class="fbtns" style="margin-top:10px"><button type="button" class="pbtn go" data-other="${o}">Practise again in ${vname(o)}</button><button type="button" class="pbtn" data-restart>Start again in ${vname(ver)}</button></div>`;return}
+ const i=S.mi,m=M[i];
+ if(phase==='cele'){const nx=M[i+1];P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">Mission ${i+1} of ${M.length} complete</div><h2>${m.done}!</h2><p>${nx?`Up next: <b>Mission ${i+2}: ${nx.t}</b>`:'That was the last one.'}</p></div><button type="button" class="pbtn go" data-next>${nx?'Next mission':'See your finished Portfolio'}</button></div>`;return}
+ const st=stepsOf(),n=st.length,s=st[w.step];
+ P.className='mp';
+ P.innerHTML=`<div class="mtop"><span class="mlab">Mission ${i+1} of ${M.length}</span><h2>${m.t}</h2></div><p class="mwhy">${m.why}</p><div class="dotask"><div><div class="stepn">Step ${w.step+1} of ${n} &middot; Do this<span class="dots" aria-hidden="true">${st.map((x,j)=>`<i class="${j<w.step?'d':j===w.step?'c':''}"></i>`).join('')}</span></div><p class="say">${T(s)}</p>${s.extra?s.extra(w):''}<div class="fb ${w.fbk}" aria-live="polite">${w.fb}</div></div><div class="tbtns"><button type="button" class="hbtn${w.streak>=2?' pulse':''}" data-hint="1">Hint</button></div></div><details class="howto"${howOpen?' open':''}><summary>How to do this in your own Portfolio <span>(${vname(ver)})</span></summary>${m[ver]}</details>`;
+}
+function renderHead(){
+ $('#mdots').innerHTML=M.map((m,i)=>`<button type="button" data-go="${i}" class="${S.done[i]?'done':''}${i===S.mi&&phase!=='final'?' cur':''}" title="Mission ${i+1}: ${esc(m.t)}" aria-label="Mission ${i+1}: ${esc(m.t)}${S.done[i]?' (complete)':''}">${i+1}</button>`).join('');
+ const c=$('#mdots .cur'),dd=$('#mdots');if(c&&dd.scrollWidth>dd.clientWidth)dd.scrollLeft=c.offsetLeft-dd.clientWidth/2;
+}
+function verUI(){
+ const o=ver==='web'?'desk':'web',vb=$('#vb');vb.className='verbar '+ver;
+ vb.innerHTML=`<span class="vtxt"><span class="vpre">You are practising in </span><span class="vpre2">Practising: </span><b>${ver==='web'?'Word for the web':'desktop Word'}</b><span class="vsub"> ${ver==='web'?'(Word in your web browser)':'(the Word app on your computer)'}</span></span><button type="button" class="vbtn" data-ver="${o}">Switch<span class="vfull"> to ${vname(o)}</span><span class="vshort"> to ${o==='web'?'web':'desktop'}</span></button>`;
+}
+function resetView(){Object.assign(w,{step:0,view:'doc',tab:'Home',menu:null,dlg:null,ctx:null,bsel:null,fly:false,flyMove:false,fb:'',fbk:'',streak:0,cvTop:0,keep:false,focusSel:null});rightOnce();clearHint()}
+function startMission(i){
+ clearTimeout(advT);
+ if(i>=M.length){showFinal();return}
+ phase='play';S.mi=i;save();
+ const D=fresh();for(let j=0;j<i;j++)M[j].finish(D);
+ w.m=D;resetView();
+ if(M[i].setup)M[i].setup(D);
+ w.focusSel=M[i].focus||null;enterStep();
+ render();renderHead();
+}
+function missionDone(){
+ const D=w.m;D.sel=[];D.all=false;D.selE=null;D.caret=null;D.pick=[];
+ w.menu=null;w.dlg=null;w.fly=false;w.flyMove=false;w.bsel=null;if(w.view==='back')w.view='doc';if(w.ctx){w.ctx=null;w.tab='Home'}
+ S.done[S.mi]=true;save();phase='cele';rightOnce();clearHint();
+ render();renderHead();fireworks(S.mi===M.length-1?6:4);
+ advT=setTimeout(nextMission,3400);
+}
+function nextMission(){clearTimeout(advT);startMission(S.mi+1)}
+function showFinal(){
+ clearTimeout(advT);phase='final';S.mi=M.length;save();
+ const D=fresh();M.forEach(m=>m.finish(D));w.m=D;resetView();scTab=null;scAnim=true;
+ render();renderHead();confetti();setTimeout(()=>fireworks(5),900);toast('All '+M.length+' missions complete. Ready to submit!');
+}
+function switchVer(nv,restart){
+ if(ver===nv&&!restart)return;ver=nv;S.ver=nv;save();verUI();clearHint();
+ toast('Now practising in '+vname(ver));
+ if(restart){S.done={};S.fname=null;save();startMission(0);return}
+ if(phase==='final'){resetView();render();return}
+ if(phase==='cele'){nextMission();return}
+ startMission(S.mi);w.fb='Switched to '+vname(ver)+'. This mission starts again in this version.';render();
+}
+
+/* ---------- events ---------- */
+const W=w.el,MP=$('#mp');
+W.addEventListener('click',e=>{
+ clearHint();
+ const sb=e.target.closest('[data-spinbtn]');if(sb){e.preventDefault();const inp=sb.parentNode.parentNode.querySelector('input');const unit=/cm/.test(inp.value)?'cm':/"/.test(inp.value)?'in':'pt';const v=spinStep(parseFloat(inp.value)||0,+sb.dataset.d,unit);inp.value=v+(unit==='cm'?' cm':unit==='in'?'"':' pt');fire(w,{kind:'spin',id:sb.dataset.spinbtn,v});return}
+ const ds=e.target.closest('[data-dspin]');if(ds){e.preventDefault();const inp=ds.parentNode.parentNode.querySelector('input');const unit=(inp.value.match(/[a-z"]+$/i)||[''])[0];const v=spinStep(parseFloat(inp.value)||0,+ds.dataset.d,unit);inp.value=v+(unit?(unit==='"'?'"':' '+unit):'');return}
+ const t=e.target.closest('[data-tab]');
+ if(t){w.menu=null;w.fly=false;w.flyMove=false;w.fb='';w.fbk='';w.tab=t.dataset.tab;w.view=w.tab==='File'?'back':'doc';if(w.tab!=='File')w.bsel=null;fire(w,{kind:'tab',id:'tab:'+w.tab});if(phase!=='play')render();return}
+ const c=e.target.closest('[data-cmd]');
+ if(c){e.preventDefault();if(phase!=='play'){w.menu=null;if(MENUS[c.dataset.cmd]){const r=c.getBoundingClientRect(),q=W.getBoundingClientRect();w.menu={id:c.dataset.cmd,x:Math.max(4,Math.min(r.left-q.left,q.width-300)),y:r.bottom-q.top+2}}render();return}cmd(w,c.dataset.cmd,c);return}
+ if(e.target.closest('input,select,label,.dlgbg,.fly'))return;
+ if(w.menu){w.menu=null;render();return}
+ if(w.fly){w.fly=false;w.flyMove=false;render();return}
+ if(e.target.closest('.sheet')){const r=e.target.closest('[data-ref]');fire(w,{kind:'doc',ref:r?r.dataset.ref:null,body:!e.target.closest('.ftr')})}
+});
+MP.addEventListener('click',e=>{
+ if(e.target.closest('[data-hint]')){showHint(w);return}
+ const x=e.target.closest('[data-cmdx]');if(x){fire(w,{kind:'cmd',id:x.dataset.cmdx});return}
+ const sct=e.target.closest('[data-sc]');if(sct){scTab=sct.dataset.sc;renderTask();return}
+ if(e.target.closest('[data-next]')){nextMission();toTop();return}
+ const o=e.target.closest('[data-other]');if(o){switchVer(o.dataset.other,true);toTop();return}
+ if(e.target.closest('[data-restart]')){S.done={};S.fname=null;save();startMission(0);toTop();return}
+});
+MP.addEventListener('change',e=>{const c=e.target.dataset.ck;if(c==null)return;S.chk[+c]=e.target.checked;save();drawChk();renderTask();if(CL.every((x,k)=>S.chk[k])){fireworks();toast('Checklist complete. Good luck with your submission!')}});
+MP.addEventListener('toggle',e=>{if(e.target.matches('.howto'))howOpen=e.target.open},true);
+$('#mdots').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){startMission(+b.dataset.go);toTop()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(b)switchVer(b.dataset.ver)});
+document.addEventListener('input',e=>{
+ const f=e.target.dataset.type;if(!f||!e.target.closest('#win,#mp'))return;
+ w.m['typed_'+f]=e.target.value;const s=stepNow();if(s&&s.ok(w,{kind:'type',f}))fire(w,{kind:'typed'});
+});
+document.addEventListener('change',e=>{
+ if(!e.target.closest('#win'))return;
+ if(e.target.dataset.f==='special'){const by=e.target.closest('.dlg').querySelector('[data-f=by]');if(by)by.value=e.target.value==='none'?'':(ver==='web'?'0.5"':'1.27 cm');return}
+ const sp=e.target.dataset.spin;if(!sp)return;const v=parseFloat(e.target.value);if(!isNaN(v))fire(w,{kind:'spin',id:sp,v});
+});
+document.addEventListener('keydown',e=>{
+ if(!e.target.closest||!e.target.closest('#win,#mp'))return;
+ const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(e.target.dataset.spin&&e.key==='Enter'){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));return}
+ if(e.target.dataset.type&&e.key==='Enter'&&!mod){e.preventDefault();fire(w,{kind:'enter',f:e.target.dataset.type});return}
+ if(!e.target.closest('#win'))return;
+ if(mod&&(k==='b'||k==='i')){e.preventDefault();cmd(w,k==='b'?'bold':'italic',W);return}
+ if(mod&&k==='enter'){e.preventDefault();cmd(w,'pagebreak',W);return}
+ if(mod&&k==='s'){e.preventDefault();cmd(w,'save',W);return}
+ if(mod&&k==='a'&&!e.target.matches('input')){e.preventDefault();return}
+ if(e.key==='Escape'&&(w.menu||w.dlg||w.fly)){w.menu=null;w.dlg=null;w.fly=false;w.flyMove=false;render()}
+});
+
+/* ---------- start screen ---------- */
+$('#brandLogo').innerHTML=logo(0);$('#logoWeb').innerHTML=logo(1);$('#logoDesk').innerHTML=logo(0);
+const ST=$('#start');
+try{history.scrollRestoration='manual'}catch(e){}
+const toTop=()=>{const go=()=>{try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}};go();requestAnimationFrame(go);setTimeout(go,120)};
+ST.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;ver=b.dataset.start;S.ver=ver;save();ST.hidden=true;verUI();startMission(S.mi||0);toTop();toast('Practising in '+vname(ver))});
+
+/* ---------- checklist ---------- */
+const CL=['My file is saved in a folder for this module in my Arden OneDrive, with a clear name','AutoSave is on (desktop) or I can see the saved cloud tick (web)','I used the PFUS Workbook template from iLearn (recommended), with my details filled in','Part 1, Part 2 and Reference List use Heading 1, and sub-headings use Heading 2','My headings are bold and look the same throughout','My table of contents is inserted and up to date','Line spacing and paragraph spacing are the same all the way through','Page numbers are in the footer on every page','Part 1 includes my photos (up to 3)','Part 2 Step 1 has my 4 library screenshots, each with a description','My Reference List starts on a new page using a page break','My references are A to Z by surname, with a hanging indent','Every et al. in my writing is in italics','I checked the body word count of Part 1 and Part 2 without headings and references','I removed any highlighting, comments and DRAFT watermarks','I ran Editor (English U.K.) and used Read Aloud to proofread'];
+const drawChk=()=>{$('#chk').innerHTML=CL.map((c,i)=>`<li><label><input type="checkbox" id="chk${i}" ${S.chk[i]?'checked':''}><span>${c}</span></label></li>`).join('');const n=CL.filter((c,i)=>S.chk[i]).length;$('#chkCount').innerHTML=`<b>${n}</b> of ${CL.length} done${n===CL.length?'. Ready to submit!':''}`};
+$('#chk').addEventListener('change',e=>{const i=+e.target.id.slice(3);S.chk[i]=e.target.checked;save();drawChk();if(phase==='final')renderTask();if(CL.every((c,k)=>S.chk[k])){fireworks();toast('Checklist complete. Good luck with your submission!')}});
+drawChk();
+$('#resetAll').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){const c=S.chk;S=blank();S.chk=c;save();location.reload();return}b.dataset.arm='1';b.textContent='Tap again to restart';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start again'},4000)};
+
+/* ---------- go ---------- */
+verUI();
+if(S.ver){ST.hidden=true;startMission(Math.min(S.mi||0,M.length))}else{ST.hidden=false;startMission(0)}
+toTop();
+window.__wt={w,M,stepNow,hintTarget,ver:()=>ver,start:startMission,S:()=>S,phase:()=>phase,BODY1,next:nextMission};
+}
+</script>
+</body>
+</html>
