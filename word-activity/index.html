@@ -967,7 +967,7 @@ function tick(){
 }
 const toastEl=$('#toast');let tt;
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),3400)};
-const NEUTRAL=new Set(['dlgcancel','back','srch','wcclose','wccheck','selectall']);
+const NEUTRAL=new Set(['tf-T','dlgcancel','back','srch','wcclose','wccheck','selectall']);
 const spinStep=(cur,d,unit)=>{if(unit==='pt'){const s=Math.abs(d);return Math.max(0,d>0?Math.floor(cur/s)*s+s:Math.ceil(cur/s)*s-s)}return Math.max(0,Math.round((cur+d)*100)/100)};
 
 /* ================= round 4: one document, nine fix-it missions ================= */
@@ -1012,7 +1012,7 @@ const fresh=()=>({style:{},bold:{},sel:[],all:false,caret:null,selE:null,it:{},t
 const vname=v=>v==='web'?'Word for the web':'desktop Word';
 const w={m:fresh(),tab:'Home',view:'doc',menu:null,dlg:null,step:0,auto:false,title:'Document',fb:'',fbk:'',bsel:null,ctx:null,lastSel:0,total:TOTAL,streak:0,fly:false,flyMove:false,focusSel:null,cvTop:0};
 w.el=$('#win');w.taskEl=$('#mp');
-let phase='play',advT=null,howOpen=false;
+let phase='play',advT=null,capT=null,howOpen=false;
 
 const tocHTML=D=>{const hs=ORDER.filter(k=>D.style[k]==='h1'||D.style[k]==='h2');return `<div class="toc"><div class="tt">Contents</div>${hs.length?hs.map(k=>`<div class="r ${D.style[k]==='h2'?'l2':''}"><span>${TXT[k]}</span><span></span><span>${k==='rh'&&D.brk?2:1}</span></div>`).join(''):'<div>No table of contents entries found. Use Heading styles first.</div>'}</div>`};
 function docHTML(){
@@ -1175,7 +1175,7 @@ const M=[
   {t:'Click <b>Pictures</b>, then choose <b>This Device</b>.',path:['tab:Insert','pictures','pic-dev'],ok:w=>w.dlg==='pic-dev'||w.m.img},
   {t:v=>`Your Pictures folder is open. Click <b>classroom.png</b>, then click <b>${v==='web'?'Open':'Insert'}</b>.`,path:['pf-class','pf-lib1','pf-lib2','picins'],hint:w=>w.dlg!=='pic-dev'?['tab:Insert','pictures','pic-dev']:w.m.pickf==='pf-class'?['picins']:['pf-class'],ok:w=>w.m.img},
   {t:v=>v==='web'?'The picture is in, and it is still selected (blue outline). Centre it: on the <b>Home</b> tab, open the <b>Align</b> button (lines of text) and choose <b>Center</b>. Shortcut: <kbd>Ctrl</kbd>+<kbd>E</kbd>.':'The picture is in, and it is still selected (blue outline). Centre it: on the <b>Home</b> tab, click <b>Center</b> in the Paragraph group. Shortcut: <kbd>Ctrl</kbd>+<kbd>E</kbd>.',path:v=>v==='web'?['tab:Home','align','ac']:['tab:Home','ac'],ok:w=>w.m.imgc},
-  {t:'Quick question. <b>True or false:</b> pictures in your assessment should be labelled.',extra:w=>`<div class="mc tf">${[['tf-T','True'],['tf-F','False']].map(o=>`<button type="button" class="mco${w.m.tfbad&&o[0]==='tf-F'?' bad':''}" data-cmdx="${o[0]}"><b>${o[1][0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['tf-T','tf-F'],hint:()=>['sel:[data-cmdx=tf-T]'],ok:w=>w.m.cap,okfb:()=>'✓ True. Your label has been added under the picture: <b>'+CAPTION+'</b>.'}
+  {t:'Quick question. <b>True or false:</b> pictures in your assessment should be labelled.',extra:w=>`<div class="mc tf">${[['tf-T','True'],['tf-F','False']].map(o=>`<button type="button" class="mco${w.m.tfbad&&o[0]==='tf-F'?' bad':''}" data-cmdx="${o[0]}"><b>${o[1][0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['tf-T','tf-F'],hint:w=>w.m.cap?['sel:.dfig .cap']:['sel:[data-cmdx=tf-T]'],ok:w=>!!w.m.capShown,okfb:()=>'✓ True. Your label has been added under the picture: <b>'+CAPTION+'</b>.'}
  ],
  web:`<ol><li>Click where the picture should go.</li><li><span class="path">Insert › Pictures › This Device</span>, choose your picture › <b>Open</b>.</li><li>With the picture selected: <span class="path">Home › Align › Center</span>, or <kbd>Ctrl</kbd>+<kbd>E</kbd>.</li><li>Type a label on the line underneath, for example <b>Figure 1:</b> and a short description.</li></ol>`,
  desk:`<ol><li>Click where the picture should go.</li><li><span class="path">Insert › Pictures › This Device</span>, choose your picture › <b>Insert</b>.</li><li>With the picture selected: <span class="path">Home › Center</span>, or <kbd>Ctrl</kbd>+<kbd>E</kbd>.</li><li>Label it: right-click the picture › <b>Insert Caption</b> (or <span class="path">References › Insert Caption</span>), then add a short description after <b>Figure 1</b>.</li></ol>`},
@@ -1249,7 +1249,7 @@ function act(ev){
   if(/^pf-/.test(id))D.pickf=id;
   if(id==='picins'){if(D.pickf==='pf-class'){D.img=true;D.imgsel=true;D.caret=null;w.dlg=null;w.focusSel='.dfig'}else{no(D.pickf?'That is a screenshot from your library search, for Part 2. Choose <b>classroom.png</b>, the picture of your classroom.':'First click <b>classroom.png</b> to choose it.');if(D.pickf){w.streak++;wrongOnce()}}}
   if(/^(al|ac|ar|aj)$/.test(id)&&D.img&&D.imgsel)D.imgc=id==='ac';
-  if(id==='tf-T'){D.cap=true;D.imgsel=false;w.focusSel='.dfig'}
+  if(id==='tf-T'&&!D.cap){D.cap=true;D.imgsel=false;w.focusSel='.dfig';w.fb='✓ True. Your label has been added under the picture: <b>'+CAPTION+'</b>';w.fbk='yes';w.streak=0;rightOnce();const mi=S.mi;clearTimeout(capT);setTimeout(()=>{if(phase==='play'&&S.mi===mi&&w.m===D)showHint(w)},80);capT=setTimeout(()=>{if(phase==='play'&&S.mi===mi&&w.m===D){D.capShown=true;fire(w,{kind:'state'});try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}},2800)}
   if(id==='tf-F'){D.tfbad=true;no('Not quite. Pictures should be labelled, so your marker knows what each one shows. Try again.');w.streak++;wrongOnce()}
   if(id==='wccheck'){const v=parseInt((D.typed_wcans||'').replace(/\D/g,''),10);if(v===BODY1)D.right=true;else{no(v===TOTAL?'That is the whole document, headings and references included. Use the first number in <b>x of y words</b>.':'Not quite. Look at the <b>Words</b> line in the Word Count box, or the first number at the bottom left, and type that.');w.streak++;wrongOnce()}}
  }
@@ -1341,7 +1341,7 @@ function resetView(){Object.assign(w,{step:0,view:'doc',tab:'Home',menu:null,dlg
 const nDone=()=>M.filter((m,k)=>S.done[k]).length;
 const leftList=()=>M.map((m,k)=>k).filter(k=>!S.done[k]);
 function startMission(i){
- clearTimeout(advT);
+ clearTimeout(advT);clearTimeout(capT);
  if(i>=M.length){showFinal();return}
  phase='play';S.mi=i;save();
  const D=fresh();for(let j=0;j<i;j++)M[j].finish(D);
