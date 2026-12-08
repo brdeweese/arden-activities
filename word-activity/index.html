@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Word for Your Portfolio</title>
+<title>Word for Your Assessment</title>
 <meta name="claude:search" content="An interactive, hands-on Microsoft Word tutorial for university students writing a report or portfolio. Learners work inside realistic mock-ups of Word for the web and desktop Word, clicking real-looking ribbon buttons, menus and dialogs and fixing one badly formatted sample portfolio (reflective diary, mini-research project and reference list) across nine missions: saving to a class folder, heading styles, table of contents, double spacing, page numbers, a page break, sorting references with a hanging indent, italic et al. and a word count. Students choose web or desktop Word first, missions replace each other at the top of the page, hints point at the right button and fireworks mark each completed mission. Works on phones.">
 <style>
 /* VOICE everyday learning: friendly, hands-on, game-like but tidy
@@ -543,7 +543,7 @@ html{scroll-padding-top:0}
 <body>
 <div id="app">
   <header class="apphd">
-    <div class="brand"><span id="brandLogo"></span>Word for your Portfolio</div>
+    <div class="brand"><span id="brandLogo"></span>Word for your Assessment</div>
     <nav class="mdots" id="mdots" aria-label="Missions"></nav>
     <div class="hact"><a href="#checklist">Checklist</a><button type="button" id="resetAll">Start again</button></div>
   </header>
@@ -554,10 +554,10 @@ html{scroll-padding-top:0}
 
 <div class="start" id="start" hidden>
   <div class="scard">
-    <h1>Word for your Portfolio</h1>
-    <p>A classmate's Portfolio has arrived in a mess: no headings, squashed lines, references out of order and not even saved. Fix it in 9 quick missions so it is ready to submit.</p>
+    <h1>Word for your Assessment</h1>
+    <p>A classmate's assessment has arrived in a mess: no headings, squashed lines, references out of order and not even saved. Fix it in 9 quick missions so it is ready to submit.</p>
     <p>Each mission appears at the top of the page. Read the yellow box, then click the right buttons in the Word window underneath. Stuck? Press <b>Hint</b> and follow the arrow.</p>
-    <h2>Which Word will you use most for your Portfolio?</h2>
+    <h2>Which Word will you use most for your assessment?</h2>
     <div class="vchoice">
       <button type="button" class="vc web" data-start="web"><span id="logoWeb"></span><b>Word for the web</b><span>Word in your web browser at office.com, signed in with your Arden account. Works on any computer, and on a phone or tablet.</span></button>
       <button type="button" class="vc desk" data-start="desk"><span id="logoDesk"></span><b>Desktop Word</b><span>The Word app installed on a Windows or Mac computer.</span></button>
@@ -569,7 +569,7 @@ html{scroll-padding-top:0}
 <section class="band final" id="checklist">
   <div class="wrap">
     <div>
-      <h2>Portfolio checklist</h2>
+      <h2>Assessment checklist</h2>
       <p>Tick these off in your own document before you submit. Your ticks are saved in this browser.</p>
       <p id="chkCount"></p>
       <ul class="chk" id="chk"></ul>
@@ -577,7 +577,7 @@ html{scroll-padding-top:0}
     <div>
       <div class="dates">
         <b>Formative draft</b>Wednesday 6 January 2027, 14:00 UK time (Week 4)
-        <b style="margin-top:10px">Final Portfolio</b>Wednesday 17 February 2027, 14:00 UK time (Week 10)
+        <b style="margin-top:10px">Final assessment</b>Wednesday 17 February 2027, 14:00 UK time (Week 10)
       </div>
       <h3 style="margin:26px 0 10px">Shortcuts worth learning</h3>
       <table class="stack">
@@ -796,21 +796,21 @@ const logo=web=>`<svg class="wl" viewBox="0 0 24 24" aria-hidden="true"><defs><l
 const EX={
  paste:['Paste (Ctrl+V)','Pastes what you copied. Use the arrow under Paste and pick Keep Text Only so copied text matches your font.'],
  cut:['Cut (Ctrl+X)','Removes the selection so you can paste it elsewhere.'],copy:['Copy (Ctrl+C)','Copies the selection.'],fp:['Format Painter','Copies formatting from one place to another.'],clip:['Clipboard','Paste, cut and copy.'],
- fontname:['Font','Aptos is the default. Keep one font for the whole Portfolio.'],fontsize:['Font Size','12 is a good size for body text.'],
+ fontname:['Font','Aptos is the default. Keep one font for the whole assessment.'],fontsize:['Font Size','12 is a good size for body text.'],
  bold:['Bold (Ctrl+B)','Makes text bold. For headings, apply a Heading style first, then bold it.',1],italic:['Italic (Ctrl+I)','Slants text. Use it for et al. and for book and journal titles.',1],under:['Underline (Ctrl+U)','Underlines text. Not needed in academic writing.'],
  strike:['Strikethrough','Draws a line through text.'],sub:['Subscript','Small text below the line, like the 2 in H₂O.'],sup:['Superscript','Small raised text, like the st in 1st.'],clear:['Clear All Formatting','Removes formatting from the selection.'],
  tfx:['Text Effects and Typography','Shadows and glows. Avoid in academic work.'],hl:['Text Highlight Colour','A highlighter pen. Remove highlights before you submit.'],fc:['Font Colour','Changes text colour. Keep body text black.'],cas:['Change Case','UPPERCASE, lowercase, Sentence case.'],grow:['Increase Font Size','Makes text bigger.'],shrink:['Decrease Font Size','Makes text smaller.'],
  bul:['Bullets','A bulleted list.'],num:['Numbering','A numbered list.'],mul:['Multilevel List','Lists with sub-levels.'],dind:['Decrease Indent','Moves the paragraph left.'],iind:['Increase Indent','Moves the paragraph right.'],
  al:['Align Left (Ctrl+L)','Text lines up on the left. Standard for essays.'],ac:['Center (Ctrl+E)','Centres text, for a title.'],ar:['Align Right (Ctrl+R)','Lines text up on the right.'],aj:['Justify (Ctrl+J)','Straight edges on both sides.'],align:['Paragraph alignment','Left, centre, right or justify.'],
  lsmenu:['Line and Paragraph Spacing','Double spacing (2.0) and space before or after paragraphs.',1],shade:['Shading','Colour behind text.'],bord:['Borders','Lines around paragraphs.'],sort:['Sort','Sorts selected paragraphs A to Z. Perfect for a reference list. Desktop only.',1],pil:['Show/Hide ¶','Shows hidden marks such as page breaks and spaces. Handy for tidying.'],
- styles:['Styles','Normal, Heading 1, Heading 2. The table of contents is built from Heading styles.',1],editing:['Editing','Find, Replace and Select.'],find:['Find','Find (and replace) words.'],createpdf:['Create a PDF','Adobe add-in. You submit your Portfolio as a Word file, so you will not need it.'],
+ styles:['Styles','Normal, Heading 1, Heading 2. The table of contents is built from Heading styles.',1],editing:['Editing','Find, Replace and Select.'],find:['Find','Find (and replace) words.'],createpdf:['Create a PDF','Adobe add-in. You submit your assessment as a Word file, so you will not need it.'],
  dictate:['Dictate','Speak and Word types for you.'],sensitivity:['Sensitivity','Labels a file as public or confidential. Leave as it is.'],editor:['Editor','Spelling, grammar and clarity checks.'],addins:['Add-ins','Extra tools from other companies.'],more:['More options','Buttons that do not fit on the one-line ribbon live here.'],ribopt:['Ribbon display options','Switch between the one-line (Simplified) and the Classic ribbon.'],
  undo:['Undo (Ctrl+Z)','Takes back your last change.'],redo:['Redo (Ctrl+Y)','Puts back what you undid.'],save:['Save (Ctrl+S)','Saves your file.'],autosave:['AutoSave','Saves every few seconds, but only for files in OneDrive.',1],cloud:['Save status','Shows that the file is saved to OneDrive.',1],waffle:['App launcher','Opens other Microsoft 365 apps, including OneDrive.',1],title:['File name','Click to rename the file.',1],
  coverpg:['Cover Page','Ready-made title pages.'],blankpg:['Blank Page','Adds an empty page.'],pagebreak:['Page Break (Ctrl+Enter)','Starts a new page. Put one before your Reference list.',1],table:['Table','Insert a table.'],pictures:['Pictures','Add photos (Part 1) or saved screenshots (Part 2).',1],shapes:['Shapes','Arrows, boxes and lines.'],icons:['Icons','Simple pictures.'],models:['3D Models','3D pictures.'],smartart:['SmartArt','Diagrams.'],chart:['Chart','Graphs.'],screenshot:['Screenshot','Desktop only: drops a picture of an open window straight into your document.',1],video:['Online Videos','Embed a video.'],link:['Link (Ctrl+K)','Add a web link.'],bookmark:['Bookmark','Marks a place to jump to.'],xref:['Cross-reference','Refers to another part of the document.'],ncmt:['New Comment','Leave a note in the margin.'],header:['Header','Text at the top of every page.'],footer:['Footer','Text at the bottom of every page.'],hf:['Header & Footer','Text at the top or bottom of every page.'],pagenum:['Page Number','Numbers every page automatically.',1],textbox:['Text Box','A movable box of text.'],symbol:['Symbol','Characters such as é or –.'],equation:['Equation','Maths equations.'],drawing:['Drawing','Draw shapes and lines.'],emoji:['Emoji','Not for academic work.'],tocins:['Table of Contents','Inserts a contents list built from your headings.',1],
  themes:['Themes','Fonts and colours for the whole document.'],styleset:['Style Set','Changes how every Heading and Title looks at once.'],colors:['Colours','Theme colours.'],fonts:['Fonts','Theme fonts.'],pspace:['Paragraph Spacing','Sets spacing for the whole document at once.'],effects:['Effects','Theme effects.'],setdef:['Set as Default','Makes these settings the default for new files.'],wmark:['Watermark','Faint text such as DRAFT. Remove before you submit.'],pcolor:['Page Colour','Background colour of pages.'],pbord:['Page Borders','A border around each page.'],
  margins:['Margins','Leave on Normal (2.54 cm).'],orient:['Orientation','Keep Portrait.'],size:['Size','Keep A4.'],cols:['Columns','Splits text into columns. Not for essays.'],breaks:['Breaks','Page and section breaks.',1],lnum:['Line Numbers','Numbers each line.'],hyph:['Hyphenation','Splits long words.'],indl:['Indent Left','Indent from the left margin.'],indr:['Indent Right','Indent from the right margin.'],spb:['Spacing Before','Space above each paragraph, in points.',1],spa:['Spacing After','Space below each paragraph, in points.',1],paradlg:['Paragraph Settings','Opens the Paragraph box: indents (including Hanging), spacing and line spacing.',1],selpane:['Selection Pane','Lists pictures and shapes.'],alignobj:['Align','Lines up pictures and shapes.'],lmore:['More options','Indents, Paragraph Options and page background.',1],paraopt:['Paragraph Options','Opens the Paragraph box: line spacing, indents (including Hanging) and spacing.',1],
  toc:['Table of Contents','Builds a contents list from your Heading styles.',1],addtx:['Add Text','Adds the current line to the contents as a heading.'],tocupd:['Update Table','Refreshes the contents after you edit headings or pages.',1],fnote:['Insert Footnote','Not used in AU Harvard.'],enote:['Insert Endnote','Not used in AU Harvard.'],nextfn:['Next Footnote','Jumps to the next footnote.'],cite:['Insert Citation','Word\'s built-in styles are not AU Harvard. Type your references yourself.'],citations:['Citations','Word\'s built-in citations are not AU Harvard. Type your references yourself.'],manage:['Manage Sources','Word\'s source list. Not needed.'],cstyle:['Style','Word\'s citation styles do not include AU Harvard.'],biblio:['Bibliography','Not AU Harvard. Type your reference list yourself.'],prov:['Change Provider','Choose a citation tool.'],caption:['Insert Caption','Adds "Figure 1" labels under screenshots.',1],tof:['Insert Table of Figures','A list of your figures.'],markentry:['Mark Entry','For an index. Not needed.'],insindex:['Insert Index','Not needed.'],markcit:['Mark Citation','For legal documents. Not needed.'],
- envelopes:['Envelopes','Print envelopes.'],labels:['Labels','Print labels.'],startmm:['Start Mail Merge','Personalised letters. Not needed for your Portfolio.'],recip:['Select Recipients','For mail merge.'],
+ envelopes:['Envelopes','Print envelopes.'],labels:['Labels','Print labels.'],startmm:['Start Mail Merge','Personalised letters. Not needed for your assessment.'],recip:['Select Recipients','For mail merge.'],
  spell:['Spelling and Grammar (F7)','Checks your writing. Set the language to English (U.K.).',1],thes:['Thesaurus','Find another word.'],wordcount:['Word Count','Shows words, characters and pages, for the whole file or just what you have selected.',1],wcmenu:['Word Count options','Word Count, or show or hide the count in the status bar.'],readaloud:['Read Aloud','Word reads your text out loud. Brilliant for proofreading.',1],access:['Check Accessibility','Checks your file is easy for everyone to read.'],lang:['Language','Set proofing language to English (U.K.).'],track:['Track Changes','Shows edits as suggestions.'],showcmt:['Show Comments','Shows comments, such as your lecturer\'s feedback.'],filter:['Filter All Markup','Choose which changes to show.'],markup:['Show Markup','Choose which changes to show.'],rpane:['Reviewing Pane','Lists every change.'],compare:['Compare','Compare two versions.'],protect:['Protect','Restrict editing.'],hideink:['Hide Ink','Hides pen drawings.'],
  readmode:['Read Mode','Full-screen reading.'],printl:['Print Layout','The normal writing view.'],webl:['Web Layout','Shows the page like a web page.'],outline:['Outline','Shows only headings and text levels.'],draft:['Draft','A plain view without page layout.'],focusv:['Focus','Hides everything but your page.'],immer:['Immersive Reader','Reading view with line focus and spacing controls.'],vert:['Vertical','Pages scroll top to bottom.'],sidev:['Side to Side','Pages turn like a book.'],ruler:['Ruler','Shows the ruler, where you can drag indents.'],grid:['Gridlines','Shows gridlines.'],navpane:['Navigation Pane','Shows your headings down the side. Click one to jump to it.',1],zoom:['Zoom','Make the page bigger or smaller.'],z100:['100%','Back to normal size.'],onepg:['One Page','Fit one page on screen.'],multipg:['Multiple Pages','See several pages.'],pagew:['Page Width','Fit the page width.'],newwin:['New Window','A second window of this file.'],arrange:['Arrange All','Tile open windows.'],splitw:['Split','Two views of one file.'],switchw:['Switch Windows','Move between open files.'],macros:['Macros','Recorded commands. Not needed.'],props:['Properties','File details.'],sepages:['Separate Pages','The normal page view.'],readv:['Reading View','Read without editing.'],dark:['Dark Mode','Switches the page to dark colours.'],
  help:['Help','Search Microsoft help.'],support:['Contact Support','Get help from Microsoft.'],feedb:['Feedback','Tell Microsoft what you think.'],train:['Show Training','Short videos from Microsoft.'],whatsnew:['What\'s New','New Word features.'],tii:['Turnitin Draft Coach','Add-in Arden has added. It can check similarity and citations before you submit, if it is turned on for your account.'],
@@ -955,7 +955,7 @@ const spinStep=(cur,d,unit)=>{if(unit==='pt'){const s=Math.abs(d);return Math.ma
 /* ================= round 4: one document, nine fix-it missions ================= */
 EX.newfolder=['New folder','Makes a new folder in your OneDrive.'];EX.foldok=['Create','Creates the folder.'];EX.openfolder=['Open folder','Opens the folder.'];EX.dosave=['Save','Saves the file here.'];
 EX.nameok=['Save the name','Renames the file.'];EX.flyloc=['Location','Shows where the file is saved and lets you move it.'];EX.pickfolder=['Folder','Picks this folder.'];EX.movehere=['Move here','Moves the file into the folder you picked.'];EX.flyclose=['Close','Closes this box.'];
-EX['loc-od']=['OneDrive – Arden University','Your Arden cloud storage. Save your Portfolio here.'];EX['loc-pc']=['This PC','Saves on this computer only. AutoSave will not work.'];EX['loc-rec']=['Recent','Places you saved to recently.'];EX['loc-add']=['Add a Place','Connects another storage service.'];EX['loc-br']=['Browse','Opens the classic Save As box.'];
+EX['loc-od']=['OneDrive – Arden University','Your Arden cloud storage. Save your assessment here.'];EX['loc-pc']=['This PC','Saves on this computer only. AutoSave will not work.'];EX['loc-rec']=['Recent','Places you saved to recently.'];EX['loc-add']=['Add a Place','Connects another storage service.'];EX['loc-br']=['Browse','Opens the classic Save As box.'];
 EX['st-h1']=['Heading 1','For the main headings: Part 1, Part 2 and Reference List.',1];EX['st-h2']=['Heading 2','For sub-headings inside a part.',1];EX['st-n']=['Normal','The style for ordinary body text.'];EX['st-ns']=['No Spacing','Normal text with no gap after it.'];EX['st-t']=['Title','A big title style.'];
 EX.toc1=['Automatic Table 1','Builds a table of contents from your headings.',1];EX.toc2=['Automatic Table 2','Another contents layout.'];EX.tocweb=['Insert Table of Contents','Builds a table of contents from your headings.',1];EX.tocman=['Manual Table','A contents table you type yourself. It does not update.'];EX.tocrm=['Remove Table of Contents','Deletes the table of contents.'];
 ['1','115','15','2','25','3'].forEach(k=>EX['ls'+k]=['Line spacing '+({1:'1.0',115:'1.15',15:'1.5',2:'2.0',25:'2.5',3:'3.0'}[k]),'Sets the gap between lines.']);
@@ -966,7 +966,7 @@ EX.sortok=['OK','Sorts the selected paragraphs.'];EX.paraok=['OK','Applies the p
 const MCQ=[['A','In the order you cited them in your writing'],['B','By year, newest first'],['C','A to Z by the first author\'s surname'],['D','Books first, then journal articles']];
 const H1=['p1','p2','rh'],H2=['e1','e2','s1','s2'];
 const TXT={
- title:'FDY3001 Portfolio',
+ title:'FDY3001 Assessment',
  sid:'Student ID: 1234567',
  p1:'Part 1: Reflective Diary',
  e1:'Entry 1: Joining my first live class',
@@ -1046,8 +1046,8 @@ const FL=(w,a)=>!w.fly?['title']:a;
 const allIn=(ks,f)=>ks.every(f);
 const M=[
 {id:'save',t:'Save it in a module folder',done:'Saved in your module folder',
- why:'The Portfolio is still an unsaved file called Document. Lost work is the most common Portfolio disaster, so save it in a folder for this module in your Arden OneDrive first.',
- finish:D=>Object.assign(D,{saved:true,named:true,moved:true,cloud:true,auto:true,fname:S.fname||'Smith_FDY3001_Portfolio',folder:'Module 1',flyLoc:'Module 1',loc:'od',inF:true}),
+ why:'The assessment is still an unsaved file called Document. Lost work is the most common assessment disaster, so save it in a folder for this module in your Arden OneDrive first.',
+ finish:D=>Object.assign(D,{saved:true,named:true,moved:true,cloud:true,auto:true,fname:S.fname||'Smith_FDY3001_Assessment',folder:'Module 1',flyLoc:'Module 1',loc:'od',inF:true}),
  steps:v=>v==='desk'?[
   {t:'Click the <b>File</b> tab (top left of the ribbon).',path:['tab:File'],ok:w=>w.view==='back'},
   {t:'Click <b>Save As</b>.',path:['tab:File','saveas'],ok:w=>w.view==='back'&&w.bsel==='saveas'},
@@ -1055,11 +1055,11 @@ const M=[
   {t:'Click <b>New Folder</b>.',path:['tab:File','saveas','loc-od','newfolder'],ok:w=>w.m.making||!!w.m.folder},
   {t:'Type a name for your module folder, like <b>Module 1</b>, then click <b>Create</b>.',val:'Module 1',f:'folder',path:['tab:File','saveas','sel:[data-type=folder]','foldok'],hint:w=>w.view!=='back'?['tab:File','saveas']:(w.m.typed_folder||'').trim()?['foldok']:['sel:[data-type=folder]'],ok:w=>!!w.m.folder},
   {t:'Click your new folder to open it.',path:['tab:File','saveas','openfolder'],ok:w=>w.m.inF},
-  {t:'Type a clear file name, like <b>Smith_FDY3001_Portfolio</b> (use your own surname), then click <b>Save</b>.',val:'Smith_FDY3001_Portfolio',f:'fname',path:['tab:File','saveas','sel:[data-type=fname]','dosave'],hint:w=>w.view!=='back'?['tab:File','saveas']:(w.m.typed_fname||'').trim()?['dosave']:['sel:[data-type=fname]'],ok:w=>w.m.saved},
+  {t:'Type a clear file name, like <b>Smith_FDY3001_Assessment</b> (use your own surname), then click <b>Save</b>.',val:'Smith_FDY3001_Assessment',f:'fname',path:['tab:File','saveas','sel:[data-type=fname]','dosave'],hint:w=>w.view!=='back'?['tab:File','saveas']:(w.m.typed_fname||'').trim()?['dosave']:['sel:[data-type=fname]'],ok:w=>w.m.saved},
   {t:'Last step: switch <b>AutoSave</b> on (top left corner). Now every change saves itself.',path:['autosave'],ok:w=>w.m.auto}
  ]:[
-  {t:'The Portfolio is still called <b>Document</b>. Click the name <b>Document</b> at the top of the window.',path:['title'],ok:w=>w.fly},
-  {t:'Type a clear file name, like <b>Smith_FDY3001_Portfolio</b> (use your own surname). Then press <b>Enter</b> or click the tick.',val:'Smith_FDY3001_Portfolio',f:'title',path:['title','sel:[data-type=title]','nameok'],hint:w=>FL(w,(w.m.typed_title||'').trim()&&!/^document$/i.test(w.m.typed_title.trim())?['nameok']:['sel:[data-type=title]']),ok:w=>w.m.named},
+  {t:'The assessment is still called <b>Document</b>. Click the name <b>Document</b> at the top of the window.',path:['title'],ok:w=>w.fly},
+  {t:'Type a clear file name, like <b>Smith_FDY3001_Assessment</b> (use your own surname). Then press <b>Enter</b> or click the tick.',val:'Smith_FDY3001_Assessment',f:'title',path:['title','sel:[data-type=title]','nameok'],hint:w=>FL(w,(w.m.typed_title||'').trim()&&!/^document$/i.test(w.m.typed_title.trim())?['nameok']:['sel:[data-type=title]']),ok:w=>w.m.named},
   {t:'Now put it in a module folder. Click the <b>Location</b> box (it says <b>My files</b>).',path:['title','flyloc'],hint:w=>FL(w,['flyloc']),ok:w=>w.flyMove||w.m.moved},
   {t:'Click <b>+ New folder</b>.',path:['title','flyloc','newfolder'],hint:w=>FL(w,w.flyMove?['newfolder']:['flyloc']),ok:w=>w.m.making||!!w.m.folder},
   {t:'Type a name for your module folder, like <b>Module 1</b>, then click <b>Create</b>.',val:'Module 1',f:'folder',path:['title','flyloc','sel:[data-type=folder]','foldok'],hint:w=>FL(w,!w.flyMove?['flyloc']:!w.m.making?['newfolder']:(w.m.typed_folder||'').trim()?['foldok']:['sel:[data-type=folder]']),ok:w=>!!w.m.folder},
@@ -1084,7 +1084,7 @@ const M=[
  desk:`<ol><li>Click in a heading (hold <kbd>Ctrl</kbd> and drag to select several).</li><li><span class="path">Home › Styles › Heading 1</span> or <b>Heading 2</b>.</li><li>Bold them: <kbd>Ctrl</kbd>+<kbd>B</kbd>. To bold every heading at once: right-click <b>Heading 1</b> in Styles › <b>Modify</b> › <b>B</b> › OK.</li></ol>`},
 
 {id:'toc',t:'Add a table of contents',done:'Table of contents added',
- why:'A contents page shows your marker the shape of your Portfolio at a glance. Word builds it from your headings, which is why headings came first.',
+ why:'A contents page shows your marker the shape of your assessment at a glance. Word builds it from your headings, which is why headings came first.',
  setup:D=>{D.caret='tocslot'},focus:'.caret',
  finish:D=>{D.toc=true},
  steps:v=>[
@@ -1134,7 +1134,7 @@ const M=[
  setup:D=>{D.sel=['refs']},focus:'.refs',
  finish:D=>{D.order=[0,1,2];D.sorted=true;D.hang=true},
  steps:v=>[
-  {t:'Quick question first. In AU Harvard, what order should the references in your Reference List go in?',extra:w=>`<div class="mc">${MCQ.map(o=>`<button type="button" class="mco${w.m.mcbad.includes(o[0])?' bad':''}" data-cmdx="mc-${o[0]}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['mc-A','mc-B','mc-C','mc-D'],hint:()=>['sel:[data-cmdx=mc-C]'],ok:w=>w.m.mcok,okfb:v=>v==='web'?'✓ Correct: A to Z by the first author\'s surname. Word for the web has no Sort button, so we have put them in order for you. In your own Portfolio, cut and paste them into order.':'✓ Correct: A to Z by the first author\'s surname. Now let Word sort them for you.'},
+  {t:'Quick question first. In AU Harvard, what order should the references in your Reference List go in?',extra:w=>`<div class="mc">${MCQ.map(o=>`<button type="button" class="mco${w.m.mcbad.includes(o[0])?' bad':''}" data-cmdx="mc-${o[0]}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['mc-A','mc-B','mc-C','mc-D'],hint:()=>['sel:[data-cmdx=mc-C]'],ok:w=>w.m.mcok,okfb:v=>v==='web'?'✓ Correct: A to Z by the first author\'s surname. Word for the web has no Sort button, so we have put them in order for you. In your own assessment, cut and paste them into order.':'✓ Correct: A to Z by the first author\'s surname. Now let Word sort them for you.'},
   ...(v==='desk'?[{t:'On the <b>Home</b> tab, click <b>Sort</b> (A Z with an arrow, in the Paragraph group), then click <b>OK</b>.',path:['tab:Home','sort','sortok'],ok:w=>w.m.sorted}]:[]),
   {t:v=>v==='web'?'Now the hanging indent. Open <b>Layout</b>, click <b>•••</b> and choose <b>Paragraph Options</b>. Set <b>Special</b> to <b>Hanging</b>, then click <b>OK</b>.':'Now the hanging indent. Click the tiny <b>↘ arrow</b> at the bottom right of the <b>Paragraph</b> group on Home. Set <b>Special</b> to <b>Hanging</b>, then click <b>OK</b>.',
    path:v=>v==='web'?['tab:Layout','lmore','paraopt','sel:[data-f=special]','paraok']:['tab:Home','paradlg','sel:[data-f=special]','paraok'],
@@ -1182,9 +1182,9 @@ function act(ev){
   if(id==='newfolder'||id==='odfolder')D.making=true;
   if(id==='foldok'){const v=(D.typed_folder||'').trim();if(v&&!/^new folder$/i.test(v)){D.folder=v;D.making=false}else no('Type a name for the folder first, such as <b>Module 1</b>.')}
   if(id==='openfolder')D.inF=true;
-  if(id==='dosave'){const f=(D.typed_fname||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Portfolio</b>.');else{D.saved=true;D.fname=f;S.fname=f;save();w.view='doc';w.tab='Home';w.bsel=null}}
+  if(id==='dosave'){const f=(D.typed_fname||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Assessment</b>.');else{D.saved=true;D.fname=f;S.fname=f;save();w.view='doc';w.tab='Home';w.bsel=null}}
   if(id==='title'&&web){w.fly=!w.fly;if(!w.fly)w.flyMove=false}
-  if(id==='nameok'){const f=(D.typed_title||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Portfolio</b>.');else{D.named=true;D.fname=f;S.fname=f;save()}}
+  if(id==='nameok'){const f=(D.typed_title||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Assessment</b>.');else{D.named=true;D.fname=f;S.fname=f;save()}}
   if(id==='flyloc')w.flyMove=true;
   if(id==='pickfolder')D.flyLoc=D.folder;
   if(id==='movehere'){if(D.flyLoc){D.moved=true;w.flyMove=false}else no(D.folder?'First click your <b>'+esc(D.folder)+'</b> folder, so Word knows where to move the file.':'First make a folder with <b>+ New folder</b>.')}
@@ -1265,9 +1265,9 @@ let scTab=null,scAnim=false;
 const keys=k=>k.split(' / ').map(x=>{const m=x.match(/^(\S+\+\S+|F\d+)(.*)$/);return m?m[1].split('+').map(y=>`<kbd>${y}</kbd>`).join('+')+m[2]:x}).join(' / ');
 function shortcutsHTML(){
  if(!scTab)scTab=ver==='web'?'web':'win';const c=SC[scTab];
- const an=scAnim;scAnim=false;return `<div class="sc${an?' anim':''}"><h3>Your shortcut cheat sheet</h3><p class="scsay"><b>Pick the one you will use most, then take a screenshot of it</b> so you have it while you write your Portfolio. (Windows: <kbd>Windows</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>. Phone: your usual screenshot buttons.)</p><div class="sctabs" role="tablist">${['mac','win','web'].map(t=>`<button type="button" role="tab" aria-selected="${t===scTab}" data-sc="${t}">${SC[t].n}</button>`).join('')}</div><div class="sccard"><div class="sck">${c.n} <span>${c.k}</span></div><table>${c.l.map(r=>`<tr><td>${r[0]}</td><td>${keys(r[1])}</td></tr>`).join('')}</table><div class="scsrc">From Microsoft's Word keyboard shortcut guides, December 2026.</div></div></div>`;
+ const an=scAnim;scAnim=false;return `<div class="sc${an?' anim':''}"><h3>Your shortcut cheat sheet</h3><p class="scsay"><b>Pick the one you will use most, then take a screenshot of it</b> so you have it while you write your assessment. (Windows: <kbd>Windows</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>. Phone: your usual screenshot buttons.)</p><div class="sctabs" role="tablist">${['mac','win','web'].map(t=>`<button type="button" role="tab" aria-selected="${t===scTab}" data-sc="${t}">${SC[t].n}</button>`).join('')}</div><div class="sccard"><div class="sck">${c.n} <span>${c.k}</span></div><table>${c.l.map(r=>`<tr><td>${r[0]}</td><td>${keys(r[1])}</td></tr>`).join('')}</table><div class="scsrc">From Microsoft's Word keyboard shortcut guides, December 2026.</div></div></div>`;
 }
-function chkHTML(){const n=CL.filter((c,i)=>S.chk[i]).length;return `<div class="sc pchk"><h3>Portfolio checklist</h3><p class="scsay">Now tick these off in your own Portfolio before you submit. Your ticks are saved in this browser. <b>${n} of ${CL.length} done.</b></p><ul class="chk">${CL.map((c,i)=>`<li><label><input type="checkbox" data-ck="${i}" ${S.chk[i]?'checked':''}><span>${c}</span></label></li>`).join('')}</ul><div class="dates"><b>Formative draft</b>Wednesday 6 January 2027, 14:00 UK time (Week 4)<b style="margin-top:8px">Final Portfolio</b>Wednesday 17 February 2027, 14:00 UK time (Week 10)</div></div>`}
+function chkHTML(){const n=CL.filter((c,i)=>S.chk[i]).length;return `<div class="sc pchk"><h3>Assessment checklist</h3><p class="scsay">Now tick these off in your own assessment before you submit. Your ticks are saved in this browser. <b>${n} of ${CL.length} done.</b></p><ul class="chk">${CL.map((c,i)=>`<li><label><input type="checkbox" data-ck="${i}" ${S.chk[i]?'checked':''}><span>${c}</span></label></li>`).join('')}</ul><div class="dates"><b>Formative draft</b>Wednesday 6 January 2027, 14:00 UK time (Week 4)<b style="margin-top:8px">Final assessment</b>Wednesday 17 February 2027, 14:00 UK time (Week 10)</div></div>`}
 function confetti(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  cvs.width=innerWidth;cvs.height=innerHeight;const cols=['#ffe14d','#41a5ee','#ff6b6b','#5fd38d','#c77dff','#ff9f1c','#185abd'];
@@ -1279,12 +1279,12 @@ function confetti(){
 const CHECK='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderTask(){
  const P=$('#mp');
- if(phase==='final'){const o=ver==='web'?'desk':'web';P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">All ${M.length} missions complete</div><h2>Your Portfolio is ready to submit!</h2><p>You saved it, set up headings and contents, fixed the spacing, added page numbers and a page break, sorted the references, used italics for <i>et al.</i> and checked the word count.</p></div></div>${shortcutsHTML()}${chkHTML()}<div class="fbtns" style="margin-top:10px"><button type="button" class="pbtn go" data-other="${o}">Practise again in ${vname(o)}</button><button type="button" class="pbtn" data-restart>Start again in ${vname(ver)}</button></div>`;return}
+ if(phase==='final'){const o=ver==='web'?'desk':'web';P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">All ${M.length} missions complete</div><h2>Your assessment is ready to submit!</h2><p>You saved it, set up headings and contents, fixed the spacing, added page numbers and a page break, sorted the references, used italics for <i>et al.</i> and checked the word count.</p></div></div>${shortcutsHTML()}${chkHTML()}<div class="fbtns" style="margin-top:10px"><button type="button" class="pbtn go" data-other="${o}">Practise again in ${vname(o)}</button><button type="button" class="pbtn" data-restart>Start again in ${vname(ver)}</button></div>`;return}
  const i=S.mi,m=M[i];
- if(phase==='cele'){const nx=M[i+1];P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">Mission ${i+1} of ${M.length} complete</div><h2>${m.done}!</h2><p>${nx?`Up next: <b>Mission ${i+2}: ${nx.t}</b>`:'That was the last one.'}</p></div><button type="button" class="pbtn go" data-next>${nx?'Next mission':'See your finished Portfolio'}</button></div>`;return}
+ if(phase==='cele'){const nx=M[i+1];P.className='mp done4';P.innerHTML=`<div class="cele"><div class="big">${CHECK}</div><div class="ctext"><div class="mlab">Mission ${i+1} of ${M.length} complete</div><h2>${m.done}!</h2><p>${nx?`Up next: <b>Mission ${i+2}: ${nx.t}</b>`:'That was the last one.'}</p></div><button type="button" class="pbtn go" data-next>${nx?'Next mission':'See your finished assessment'}</button></div>`;return}
  const st=stepsOf(),n=st.length,s=st[w.step];
  P.className='mp';
- P.innerHTML=`<div class="mtop"><span class="mlab">Mission ${i+1} of ${M.length}</span><h2>${m.t}</h2></div><p class="mwhy">${m.why}</p><div class="dotask"><div><div class="stepn">Step ${w.step+1} of ${n} &middot; Do this<span class="dots" aria-hidden="true">${st.map((x,j)=>`<i class="${j<w.step?'d':j===w.step?'c':''}"></i>`).join('')}</span></div><p class="say">${T(s)}</p>${s.extra?s.extra(w):''}<div class="fb ${w.fbk}" aria-live="polite">${w.fb}</div></div><div class="tbtns"><button type="button" class="hbtn${w.streak>=2?' pulse':''}" data-hint="1">Hint</button></div></div><details class="howto"${howOpen?' open':''}><summary>How to do this in your own Portfolio <span>(${vname(ver)})</span></summary>${m[ver]}</details>`;
+ P.innerHTML=`<div class="mtop"><span class="mlab">Mission ${i+1} of ${M.length}</span><h2>${m.t}</h2></div><p class="mwhy">${m.why}</p><div class="dotask"><div><div class="stepn">Step ${w.step+1} of ${n} &middot; Do this<span class="dots" aria-hidden="true">${st.map((x,j)=>`<i class="${j<w.step?'d':j===w.step?'c':''}"></i>`).join('')}</span></div><p class="say">${T(s)}</p>${s.extra?s.extra(w):''}<div class="fb ${w.fbk}" aria-live="polite">${w.fb}</div></div><div class="tbtns"><button type="button" class="hbtn${w.streak>=2?' pulse':''}" data-hint="1">Hint</button></div></div><details class="howto"${howOpen?' open':''}><summary>How to do this in your own assessment <span>(${vname(ver)})</span></summary>${m[ver]}</details>`;
 }
 function renderHead(){
  $('#mdots').innerHTML=M.map((m,i)=>`<button type="button" data-go="${i}" class="${S.done[i]?'done':''}${i===S.mi&&phase!=='final'?' cur':''}" title="Mission ${i+1}: ${esc(m.t)}" aria-label="Mission ${i+1}: ${esc(m.t)}${S.done[i]?' (complete)':''}">${i+1}</button>`).join('');
