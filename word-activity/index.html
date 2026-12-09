@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word for Your Assessment</title>
-<meta name="claude:search" content="An interactive, hands-on Microsoft Word tutorial for university students writing a report or portfolio. Learners work inside realistic mock-ups of Word for the web and desktop Word, clicking real-looking ribbon buttons, menus and dialogs and fixing one badly formatted sample portfolio (reflective diary, mini-research project and reference list) across ten missions: saving to a class folder, heading styles, table of contents, double spacing, page numbers, a page break, sorting references with a hanging indent, italic et al. and a word count. Students choose web or desktop Word first, missions replace each other at the top of the page, hints point at the right button and fireworks mark each completed mission. Works on phones.">
+<meta name="claude:search" content="An interactive, hands-on Microsoft Word tutorial for university students writing a report or portfolio. Learners work inside realistic mock-ups of Word for the web and desktop Word, clicking real-looking ribbon buttons, menus and dialogs and fixing one badly formatted sample portfolio (reflective diary, mini-research project and reference list) across ten missions: saving to a class folder, heading styles, table of contents, 1.5 line spacing, page numbers, a page break, sorting references and an AU Harvard format question, italic et al. and a word count. Students choose web or desktop Word first, missions replace each other at the top of the page, hints point at the right button and fireworks mark each completed mission. Works on phones.">
 <style>
 /* VOICE everyday learning: friendly, hands-on, game-like but tidy
    IDEA the page is a set of practice Word windows: real ribbons, menus, dialogs and a status bar
@@ -553,6 +553,13 @@ html{scroll-padding-top:0}
 @keyframes scnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
 .swtip{margin:6px 8px 0;font-size:13.5px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px}
 @media(prefers-reduced-motion:reduce){.scue.r.nudge b{animation:none}}
+.mvok{color:#107c41;font-weight:600;font-size:13px;margin-top:4px}
+.mvnote{background:#fff4ce;border:1px solid #c79c00;border-radius:4px;padding:6px 8px;margin-top:8px;font-size:13px;color:#3b3000}
+.dbtn.mvgo{box-shadow:0 0 0 3px #ffb900;animation:mvp 1s ease-in-out infinite alternate}
+@keyframes mvp{to{box-shadow:0 0 0 5px rgba(255,185,0,.45)}}
+@media(max-width:760px){.pick{display:flex;flex-direction:column}.pick .ph{order:-3}.pick .mvnote{order:-2;margin:0 0 6px}.pick .pft{order:-1;margin:0 0 6px}.pick>.fld:not(button){display:none}}
+.mc.mc1{grid-template-columns:minmax(0,1fr)}
+.mc.mc1 .mco span{font-size:14px}
 </style>
 </head>
 <body>
@@ -603,8 +610,7 @@ html{scroll-padding-top:0}
           <tr><td data-l="Do this">Italics (et al.)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>I</kbd></td></tr>
           <tr><td data-l="Do this">Select all</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>A</kbd></td></tr>
           <tr><td data-l="Do this">Page break</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>Return</kbd></td></tr>
-          <tr><td data-l="Do this">Double spacing (desktop)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>2</kbd></td></tr>
-          <tr><td data-l="Do this">Hanging indent (desktop)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>T</kbd></td></tr>
+          <tr><td data-l="Do this">1.5 line spacing (desktop)</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>5</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>5</kbd></td></tr>
           <tr><td data-l="Do this">Undo</td><td data-l="Windows"><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td data-l="Mac"><kbd>Cmd</kbd>+<kbd>Z</kbd></td></tr>
         </tbody>
       </table>
@@ -817,7 +823,7 @@ const EX={
  tfx:['Text Effects and Typography','Shadows and glows. Avoid in academic work.'],hl:['Text Highlight Colour','A highlighter pen. Remove highlights before you submit.'],fc:['Font Colour','Changes text colour. Keep body text black.'],cas:['Change Case','UPPERCASE, lowercase, Sentence case.'],grow:['Increase Font Size','Makes text bigger.'],shrink:['Decrease Font Size','Makes text smaller.'],
  bul:['Bullets','A bulleted list.'],num:['Numbering','A numbered list.'],mul:['Multilevel List','Lists with sub-levels.'],dind:['Decrease Indent','Moves the paragraph left.'],iind:['Increase Indent','Moves the paragraph right.'],
  al:['Align Left (Ctrl+L)','Text lines up on the left. Standard for essays.'],ac:['Center (Ctrl+E)','Centres text, for a title.'],ar:['Align Right (Ctrl+R)','Lines text up on the right.'],aj:['Justify (Ctrl+J)','Straight edges on both sides.'],align:['Paragraph alignment','Left, centre, right or justify.'],
- lsmenu:['Line and Paragraph Spacing','Double spacing (2.0) and space before or after paragraphs.',1],shade:['Shading','Colour behind text.'],bord:['Borders','Lines around paragraphs.'],sort:['Sort','Sorts selected paragraphs A to Z. Perfect for a reference list. Desktop only.',1],pil:['Show/Hide ¶','Shows hidden marks such as page breaks and spaces. Handy for tidying.'],
+ lsmenu:['Line and Paragraph Spacing','Line spacing (such as 1.5) and space before or after paragraphs.',1],shade:['Shading','Colour behind text.'],bord:['Borders','Lines around paragraphs.'],sort:['Sort','Sorts selected paragraphs A to Z. Perfect for a reference list. Desktop only.',1],pil:['Show/Hide ¶','Shows hidden marks such as page breaks and spaces. Handy for tidying.'],
  styles:['Styles','Normal, Heading 1, Heading 2. The table of contents is built from Heading styles.',1],editing:['Editing','Find, Replace and Select.'],find:['Find','Find (and replace) words.'],createpdf:['Create a PDF','Adobe add-in. You submit your assessment as a Word file, so you will not need it.'],
  dictate:['Dictate','Speak and Word types for you.'],sensitivity:['Sensitivity','Labels a file as public or confidential. Leave as it is.'],editor:['Editor','Spelling, grammar and clarity checks.'],addins:['Add-ins','Extra tools from other companies.'],more:['More options','Buttons that do not fit on the one-line ribbon live here.'],ribopt:['Ribbon display options','Switch between the one-line (Simplified) and the Classic ribbon.'],
  undo:['Undo (Ctrl+Z)','Takes back your last change.'],redo:['Redo (Ctrl+Y)','Puts back what you undid.'],save:['Save (Ctrl+S)','Saves your file.'],autosave:['AutoSave','Saves every few seconds, but only for files in OneDrive.',1],cloud:['Save status','Shows that the file is saved to OneDrive.',1],waffle:['App launcher','Opens other Microsoft 365 apps, including OneDrive.',1],title:['File name','Click to rename the file.',1],
@@ -981,6 +987,7 @@ EX.pnb1=['Plain Number 1','Page number bottom left.'];EX.pnb2=['Plain Number 2',
 ['tl','tc','tr','bl','bc','br'].forEach(p=>EX['pnw-'+p]=[({t:'Top',b:'Bottom'}[p[0]])+' '+({l:'left',c:'centre',r:'right'}[p[1]]),'Puts the page number here.']);
 EX.sortok=['OK','Sorts the selected paragraphs.'];EX['pic-dev']=['This Device','Choose a picture saved on your computer or phone.',1];EX['pic-stock']=['Stock Images','Free photos and drawings from Microsoft.'];EX['pic-online']=['Online Pictures','Searches the web for pictures.'];EX['pic-bing']=['Bing Pictures','Searches the web for pictures.'];EX['pf-class']=['classroom.png','Your picture of the classroom.',1];EX['pf-lib1']=['Library_search_1.png','A screenshot from your library search, for Part 2.'];EX['pf-lib2']=['Library_search_2.png','A screenshot from your library search, for Part 2.'];EX.picins=['Insert','Puts the chosen picture into your document.',1];EX['tf-T']=['True','Your answer.'];EX['tf-F']=['False','Your answer.'];EX.paraok=['OK','Applies the paragraph settings.'];EX.wccheck=['Check','Checks your answer.'];
 
+const MCQ2=[['A','Bandura, A. (1997) Self-efficacy: the exercise of control. New York: W.H. Freeman and Company.'],['B','Bandura, Albert, 1997, <i>Self-Efficacy: The Exercise of Control</i>, W.H. Freeman and Company, New York.'],['C','Bandura, A., (1997). <i>Self-Efficacy: The Exercise of Control</i>. New York: W.H. Freeman and Company.'],['D','<i>Self-Efficacy: The Exercise of Control</i> by A. Bandura (New York: W.H. Freeman and Company, 1997).']];
 const MCQ=[['A','In the order you cited them in your writing'],['B','By year, newest first'],['C','A to Z by the first author\'s surname'],['D','Books first, then journal articles']];
 const H1=['p1','p2','rh'],H2=['e1','e2','s1','s2'];
 const TXT={
@@ -1007,7 +1014,7 @@ const REFS=['Bandura, A., (1997). <i>Self-Efficacy: The Exercise of Control</i>.
 const plain=s=>String(s).replace(/\{E\d\}/g,'et al.').replace(/<[^>]+>/g,'');
 const BODY1=wc(plain(TXT.p1a))+wc(plain(TXT.p1b));
 const TOTAL=ORDER.filter(k=>TXT[k]).reduce((a,k)=>a+wc(plain(TXT[k])),0)+REFS.reduce((a,r)=>a+wc(plain(r)),0);
-const fresh=()=>({style:{},bold:{},sel:[],all:false,caret:null,selE:null,it:{},toc:false,ls:1,after:0,before:0,pos:null,hf:false,brk:false,order:[2,0,1],sorted:false,pick:[],mcok:false,mcbad:[],hang:false,para:null,auto:false,fname:null,folder:null,loc:null,making:false,inF:false,saved:false,named:false,flyLoc:null,moved:false,cloud:false,right:false});
+const fresh=()=>({style:{},bold:{},sel:[],all:false,caret:null,selE:null,it:{},toc:false,ls:1,after:0,before:0,pos:null,hf:false,brk:false,order:[2,0,1],sorted:false,pick:[],mcok:false,mcbad:[],mc2ok:false,mc2bad:[],hang:false,para:null,auto:false,fname:null,folder:null,loc:null,making:false,inF:false,saved:false,named:false,flyLoc:null,moved:false,cloud:false,right:false});
 
 const vname=v=>v==='web'?'Word for the web':'desktop Word';
 const w={m:fresh(),tab:'Home',view:'doc',menu:null,dlg:null,step:0,auto:false,title:'Document',fb:'',fbk:'',bsel:null,ctx:null,lastSel:0,total:TOTAL,streak:0,fly:false,flyMove:false,focusSel:null,cvTop:0};
@@ -1043,11 +1050,12 @@ function backstage(){
  else c=`<h3>${ver==='desk'?'Good afternoon':'File'}</h3><p>${ver==='desk'?'This is the File tab (Backstage view). Save, Save As, Print and Export live here.':'Word for the web has no Save button: it saves automatically. Use Save a copy or Download a copy for extra copies.'}</p>`;
  return `<div class="bs"><nav class="bsn"><button type="button" data-cmd="back" aria-label="Back to document">${ic('back')}</button>${items.map(i=>`<button type="button" data-cmd="${i[0]}" class="${w.bsel===i[0]?'on':''}">${i[1]}</button>`).join('')}</nav><div class="bsc">${c}</div></div>`;
 }
+const moveWarn=()=>{const D=w.m;if(ver!=='web'||!D.folder||D.moved||phase!=='play')return false;w.fb='Careful: your file has <b>not</b> moved yet. It is still in My files, so you will not find it in <b>'+esc(D.folder)+'</b> later. Click the file name, then <b>Location</b>, pick the folder and click <b>Move here</b>.';w.fbk='no';w.streak++;wrongOnce();return true};
 function flyout(){
  if(ver!=='web'||!w.fly)return '';const D=w.m;
  const loc='My files'+(D.moved?' › '+esc(D.folder):'');
- const pick=w.flyMove?`<div class="pick"><div class="ph">Move to: <b>My files${D.flyLoc?' › '+esc(D.flyLoc):''}</b></div>${['Documents','Microsoft Teams Chat Files','Recordings'].map(f=>`<div class="fld">${ic('folder',18)}${f}</div>`).join('')}${D.folder?`<button type="button" class="fld${D.flyLoc?' on':''}" data-cmd="pickfolder">${ic('folder',18)}<b>${esc(D.folder)}</b></button>`:''}${D.making?`<div style="display:flex;gap:6px;margin:6px 0"><input class="fin" data-type="folder" placeholder="Folder name" value="${esc(D.typed_folder||'')}"><button type="button" class="dbtn blue" data-cmd="foldok">Create</button></div>`:''}<div class="pft"><button type="button" class="lnk" data-cmd="newfolder">+ New folder</button><button type="button" class="dbtn blue" data-cmd="movehere">Move here</button></div></div>`:'';
- return `<div class="fly" role="dialog" aria-label="File name and location"><div class="fh">File Name</div><div class="frow"><input class="fin" data-type="title" placeholder="Type a file name" value="${esc(D.typed_title!=null?D.typed_title:(D.fname||'Document'))}"><button type="button" class="dbtn blue tick" data-cmd="nameok" aria-label="Save the name">✓</button></div><div class="fh">Location</div><button type="button" class="floc" data-cmd="flyloc">${ic('odc',18)}<span>${loc}</span><span class="chv">›</span></button>${pick}<div class="vh">Version History</div></div>`;
+ const pick=w.flyMove?`<div class="pick"><div class="ph">Move to: <b>My files${D.flyLoc?' › '+esc(D.flyLoc):''}</b></div>${['Documents','Microsoft Teams Chat Files','Recordings'].map(f=>`<div class="fld">${ic('folder',18)}${f}</div>`).join('')}${D.folder?`<button type="button" class="fld${D.flyLoc?' on':''}" data-cmd="pickfolder">${ic('folder',18)}<b>${esc(D.folder)}</b></button>`:''}${D.making?`<div style="display:flex;gap:6px;margin:6px 0"><input class="fin" data-type="folder" placeholder="Folder name" value="${esc(D.typed_folder||'')}"><button type="button" class="dbtn blue" data-cmd="foldok">Create</button></div>`:''}${D.flyLoc&&!D.moved?'<div class="mvnote">Not moved yet. Click <b>Move here</b> to finish.</div>':''}<div class="pft"><button type="button" class="lnk" data-cmd="newfolder">+ New folder</button><button type="button" class="dbtn blue${D.flyLoc&&!D.moved?' mvgo':''}" data-cmd="movehere">Move here</button></div></div>`:'';
+ return `<div class="fly" role="dialog" aria-label="File name and location"><div class="fh">File Name</div><div class="frow"><input class="fin" data-type="title" placeholder="Type a file name" value="${esc(D.typed_title!=null?D.typed_title:(D.fname||'Document'))}"><button type="button" class="dbtn blue tick" data-cmd="nameok" aria-label="Save the name">✓</button></div><div class="fh">Location</div><button type="button" class="floc" data-cmd="flyloc">${ic('odc',18)}<span>${loc}</span><span class="chv">›</span></button>${D.moved?`<div class="mvok">✓ Moved to ${esc(D.folder)}</div>`:''}${pick}<div class="vh">Version History</div></div>`;
 }
 function render(){
  const web=ver==='web',D=w.m;
@@ -1087,10 +1095,10 @@ const M=[
   {t:'Click <b>+ New folder</b>.',path:['title','flyloc','newfolder'],hint:w=>FL(w,w.flyMove?['newfolder']:['flyloc']),ok:w=>w.m.making||!!w.m.folder},
   {t:'Type a name for your module folder, like <b>Module 1</b>, then click <b>Create</b>.',val:'Module 1',f:'folder',path:['title','flyloc','sel:[data-type=folder]','foldok'],hint:w=>FL(w,!w.flyMove?['flyloc']:!w.m.making?['newfolder']:(w.m.typed_folder||'').trim()?['foldok']:['sel:[data-type=folder]']),ok:w=>!!w.m.folder},
   {t:'Click your new folder.',path:['title','flyloc','pickfolder'],hint:w=>FL(w,w.flyMove?['pickfolder']:['flyloc']),ok:w=>!!w.m.flyLoc},
-  {t:'Click <b>Move here</b>.',path:['title','flyloc','movehere'],hint:w=>FL(w,w.flyMove?['movehere']:['flyloc']),ok:w=>w.m.moved},
-  {t:'Last step: click the <b>cloud with a green tick</b> next to the file name. Word for the web saves by itself, and this shows that it is saved.',path:['cloud'],ok:w=>w.m.cloud}
+  {t:'Now click <b>Move here</b>. This is the step people often forget: if you skip it, your file stays in My files and you will not find it in your folder later.',path:['title','flyloc','movehere'],hint:w=>FL(w,w.flyMove?['movehere']:['flyloc']),ok:w=>w.m.moved},
+  {t:'The Location box now says <b>My files › '+'your folder</b>, so the move worked. Last step: click the <b>cloud with a green tick</b> next to the file name. Word for the web saves by itself, and this shows that it is saved.',path:['cloud'],ok:w=>w.m.cloud}
  ],
- web:`<ol><li>Click the file name at the top, type a new name and press Enter.</li><li>Click <b>Location</b> › <b>+ New folder</b> › name it for the module (for example <b>Module 1</b>) › pick the folder › <b>Move here</b>.</li><li>Or start in the right place: <span class="path">OneDrive › My files › + Add new › Folder</span>, open it, then <span class="path">+ Add new › Word document</span>.</li><li>There is no Save button. The cloud with a tick shows your work is saved.</li></ol>`,
+ web:`<ol><li>Click the file name at the top, type a new name and press Enter.</li><li>Click <b>Location</b> › <b>+ New folder</b> › name it for the module (for example <b>Module 1</b>) › pick the folder › <b>Move here</b>.</li><li><b>Do not forget Move here.</b> Without it the file stays in My files. Check the Location box shows your folder before you close it.</li><li>Or start in the right place: <span class="path">OneDrive › My files › + Add new › Folder</span>, open it, then <span class="path">+ Add new › Word document</span>.</li><li>There is no Save button. The cloud with a tick shows your work is saved.</li></ol>`,
  desk:`<ol><li><kbd>Ctrl</kbd>+<kbd>S</kbd> or <span class="path">File › Save As</span>.</li><li>Choose <b>OneDrive – Arden University</b> (not This PC).</li><li><b>New Folder</b> › name it for the module (for example <b>Module 1</b>) › open it › type a file name › <b>Save</b>.</li><li>Switch <b>AutoSave</b> on. It only works for files saved in OneDrive.</li></ol>`},
 
 {id:'heads',t:'Turn the headings into real headings',done:'Headings set up and bold',
@@ -1117,18 +1125,18 @@ const M=[
  web:`<ol><li>Click where the contents should go (under your title).</li><li><span class="path">References › Table of Contents › Insert Table of Contents</span>.</li><li>Changed a heading later? <span class="path">References › Table of Contents › Update Table of Contents</span>.</li></ol>`,
  desk:`<ol><li>Click where the contents should go (under your title).</li><li><span class="path">References › Table of Contents › Automatic Table 1</span>.</li><li>After edits: <span class="path">References › Update Table › Update entire table</span>.</li></ol>`},
 
-{id:'spacing',t:'Double spacing and a gap between paragraphs',done:'Double spaced, with a gap after each paragraph',
- why:'The lines are squashed together. Double spacing makes your work easier to read and leaves room for feedback. The whole document is already selected for you (it is highlighted).',
+{id:'spacing',t:'1.5 line spacing and a gap between paragraphs',done:'1.5 line spacing, with a gap after each paragraph',
+ why:'The lines are squashed together. 1.5 line spacing makes your work easier to read and leaves room for feedback. The whole document is already selected for you (it is highlighted).',
  setup:D=>{D.all=true},
- finish:D=>{D.ls=2;D.after=12},
+ finish:D=>{D.ls=1.5;D.after=12},
  steps:v=>[
-  {t:v=>v==='web'?'Open the <b>Layout</b> tab, click <b>•••</b> (More options) and choose <b>Paragraph Options</b>. Set <b>Line spacing</b> to <b>Double</b>, then click <b>OK</b>.':'On the <b>Home</b> tab, click the <b>Line and Paragraph Spacing</b> button (lines with an up and down arrow) and choose <b>2.0</b>.',
-   path:v=>v==='web'?['tab:Layout','lmore','paraopt','sel:[data-f=lsp]','paraok']:['tab:Home','lsmenu','ls2'],
-   hint:(w,v)=>{if(v!=='web')return ['tab:Home','lsmenu','ls2'];if(w.dlg){const s=w.el.querySelector('[data-f=lsp]');return s&&s.value==='double'?['paraok']:['sel:[data-f=lsp]']}return ['tab:Layout','lmore','paraopt']},ok:w=>w.m.ls===2},
+  {t:v=>v==='web'?'Open the <b>Layout</b> tab, click <b>•••</b> (More options) and choose <b>Paragraph Options</b>. Set <b>Line spacing</b> to <b>1.5 lines</b>, then click <b>OK</b>.':'On the <b>Home</b> tab, click the <b>Line and Paragraph Spacing</b> button (lines with an up and down arrow) and choose <b>1.5</b>.',
+   path:v=>v==='web'?['tab:Layout','lmore','paraopt','sel:[data-f=lsp]','paraok']:['tab:Home','lsmenu','ls15'],
+   hint:(w,v)=>{if(v!=='web')return ['tab:Home','lsmenu','ls15'];if(w.dlg){const s=w.el.querySelector('[data-f=lsp]');return s&&s.value==='1.5'?['paraok']:['sel:[data-f=lsp]']}return ['tab:Layout','lmore','paraopt']},ok:w=>w.m.ls===1.5},
   {t:'Now add a gap after each paragraph. On the <b>Layout</b> tab, click the up arrow next to <b>Spacing After</b> twice, so it says <b>12 pt</b>. (Or type 12 in the box and press Enter.)',val:'12',spin:'spa',path:['tab:Layout','sel:[data-spin=spa]'],hint:w=>w.tab==='Layout'?['sel:[data-spinbtn=spa][data-d="6"]']:['tab:Layout'],ok:w=>w.m.after===12}
  ],
- web:`<ol><li>Select all: <kbd>Ctrl</kbd>+<kbd>A</kbd>.</li><li><span class="path">Layout › ••• › Paragraph Options</span> › Line spacing: <b>Double</b> › OK.</li><li><span class="path">Layout › Spacing After</span>: 12 pt. Check the PFUS Workbook on iLearn for the settings your module expects.</li></ol>`,
- desk:`<ol><li>Select all: <kbd>Ctrl</kbd>+<kbd>A</kbd>.</li><li><span class="path">Home › Line and Paragraph Spacing › 2.0</span>, or <kbd>Ctrl</kbd>+<kbd>2</kbd>.</li><li><span class="path">Layout › Spacing After</span>: 12 pt. Check the PFUS Workbook on iLearn for the settings your module expects.</li></ol>`},
+ web:`<ol><li>Select all: <kbd>Ctrl</kbd>+<kbd>A</kbd>.</li><li><span class="path">Layout › ••• › Paragraph Options</span> › Line spacing: <b>1.5 lines</b> › OK.</li><li><span class="path">Layout › Spacing After</span>: 12 pt. Check the PFUS Workbook on iLearn for the settings your module expects.</li></ol>`,
+ desk:`<ol><li>Select all: <kbd>Ctrl</kbd>+<kbd>A</kbd>.</li><li><span class="path">Home › Line and Paragraph Spacing › 1.5</span>, or <kbd>Ctrl</kbd>+<kbd>5</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>5</kbd>).</li><li><span class="path">Layout › Spacing After</span>: 12 pt. Check the PFUS Workbook on iLearn for the settings your module expects.</li></ol>`},
 
 {id:'pagenum',t:'Add page numbers',done:'Page numbers on every page',
  why:'Page numbers help your marker find their way around, and your contents page uses them.',
@@ -1152,19 +1160,17 @@ const M=[
  web:`<ol><li>Click at the start of <b>Reference List</b>.</li><li><span class="path">Insert › Page Break</span>, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li><li>Never press Enter lots of times to reach a new page.</li></ol>`,
  desk:`<ol><li>Click at the start of <b>Reference List</b>.</li><li><span class="path">Insert › Page Break</span>, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li><li>Never press Enter lots of times to reach a new page.</li></ol>`},
 
-{id:'refs',t:'Sort the references and add a hanging indent',done:'References in A to Z order with a hanging indent',
- why:'References go in A to Z order by the first author\'s surname, and a hanging indent makes each one easy to spot. The three references are highlighted for you, and they are out of order.',
+{id:'refs',t:'Put the references in order and check the AU Harvard format',done:'References in A to Z order, in AU Harvard format',
+ why:'References go in A to Z order by the first author\'s surname, and each one follows the AU Harvard layout. The three references are highlighted for you, and they are out of order.',
  setup:D=>{D.sel=['refs']},focus:'.refs',
- finish:D=>{D.order=[0,1,2];D.sorted=true;D.hang=true},
+ finish:D=>{D.order=[0,1,2];D.sorted=true;D.mc2ok=true},
  steps:v=>[
   {t:'Quick question first. In AU Harvard, what order should the references in your Reference List go in?',extra:w=>`<div class="mc">${MCQ.map(o=>`<button type="button" class="mco${w.m.mcbad.includes(o[0])?' bad':''}" data-cmdx="mc-${o[0]}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['mc-A','mc-B','mc-C','mc-D'],hint:()=>['sel:[data-cmdx=mc-C]'],ok:w=>w.m.mcok,okfb:v=>v==='web'?'✓ Correct: A to Z by the first author\'s surname. Word for the web has no Sort button, so we have put them in order for you. In your own assessment, cut and paste them into order.':'✓ Correct: A to Z by the first author\'s surname. Now let Word sort them for you.'},
   ...(v==='desk'?[{t:'On the <b>Home</b> tab, click <b>Sort</b> (A Z with an arrow, in the Paragraph group), then click <b>OK</b>.',path:['tab:Home','sort','sortok'],ok:w=>w.m.sorted}]:[]),
-  {t:v=>v==='web'?'Now the hanging indent. Open <b>Layout</b>, click <b>•••</b> and choose <b>Paragraph Options</b>. Set <b>Special</b> to <b>Hanging</b>, then click <b>OK</b>.':'Now the hanging indent. Click the tiny <b>↘ arrow</b> at the bottom right of the <b>Paragraph</b> group on Home. Set <b>Special</b> to <b>Hanging</b>, then click <b>OK</b>.',
-   path:v=>v==='web'?['tab:Layout','lmore','paraopt','sel:[data-f=special]','paraok']:['tab:Home','paradlg','sel:[data-f=special]','paraok'],
-   hint:(w,v)=>{if(w.dlg){const s=w.el.querySelector('[data-f=special]');return s&&s.value==='hanging'?['paraok']:['sel:[data-f=special]']}return v==='web'?['tab:Layout','lmore','paraopt']:['tab:Home','paradlg']},ok:w=>w.m.hang}
+  {t:'Now an AU Harvard question. Which reference is set out correctly in AU Harvard style?',extra:w=>`<div class="mc mc1">${MCQ2.map(o=>`<button type="button" class="mco${w.m.mc2bad.includes(o[0])?' bad':''}" data-cmdx="mc2-${o[0]}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}</div>`,path:['mc2-A','mc2-B','mc2-C','mc2-D'],hint:()=>['sel:[data-cmdx=mc2-C]'],ok:w=>w.m.mc2ok,okfb:()=>'✓ Correct. In AU Harvard: surname, initial with a full stop, then a comma, the year in brackets followed by a full stop, the book title in <i>italics</i> with capital letters for the main words, then place: publisher.'}
  ],
- web:`<ol><li>Put the references in A to Z order by the first author's surname (cut and paste).</li><li>Select them › <span class="path">Layout › ••• › Paragraph Options</span> › Special: <b>Hanging</b> › OK.</li></ol>`,
- desk:`<ol><li>Select the references › <span class="path">Home › Sort</span> › Paragraphs, Text, Ascending › OK.</li><li>Paragraph group ↘ › Special: <b>Hanging</b>, By 1.27 cm › OK. Shortcut: <kbd>Ctrl</kbd>+<kbd>T</kbd>.</li></ol>`},
+ web:`<ol><li>Put the references in A to Z order by the first author's surname (cut and paste).</li><li>Check each one matches the AU Harvard guide on iLearn, for example: Bandura, A., (1997). <i>Self-Efficacy: The Exercise of Control</i>. New York: W.H. Freeman and Company.</li></ol>`,
+ desk:`<ol><li>Select the references › <span class="path">Home › Sort</span> › Paragraphs, Text, Ascending › OK.</li><li>Check each one matches the AU Harvard guide on iLearn, for example: Bandura, A., (1997). <i>Self-Efficacy: The Exercise of Control</i>. New York: W.H. Freeman and Company.</li></ol>`},
 
 {id:'image',t:'Insert a picture and label it',done:'Picture inserted, centred and labelled',
  why:'Part 1 can include your own photos. Add a picture of your classroom to the end of Entry 1, centre it, then give it a label.',
@@ -1220,12 +1226,12 @@ function act(ev){
   if(id==='foldok'){const v=(D.typed_folder||'').trim();if(v&&!/^new folder$/i.test(v)){D.folder=v;D.making=false}else no('Type a name for the folder first, such as <b>Module 1</b>.')}
   if(id==='openfolder')D.inF=true;
   if(id==='dosave'){const f=(D.typed_fname||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Assessment</b>.');else{D.saved=true;D.fname=f;S.fname=f;save();w.view='doc';w.tab='Home';w.bsel=null}}
-  if(id==='title'&&web){w.fly=!w.fly;if(!w.fly)w.flyMove=false}
+  if(id==='title'&&web){w.fly=!w.fly;if(!w.fly){w.flyMove=false;moveWarn()}}
   if(id==='nameok'){const f=(D.typed_title||'').trim();if(!f||/^document\d*$/i.test(f))no('Type a clear file name first, such as <b>Smith_FDY3001_Assessment</b>.');else{D.named=true;D.fname=f;S.fname=f;save()}}
   if(id==='flyloc')w.flyMove=true;
   if(id==='pickfolder')D.flyLoc=D.folder;
   if(id==='movehere'){if(D.flyLoc){D.moved=true;w.flyMove=false}else no(D.folder?'First click your <b>'+esc(D.folder)+'</b> folder, so Word knows where to move the file.':'First make a folder with <b>+ New folder</b>.')}
-  if(id==='cloud'){D.cloud=true;w.fly=false;w.flyMove=false}
+  if(id==='cloud'){const was=w.fly;w.fly=false;w.flyMove=false;if(web&&D.folder&&!D.moved){moveWarn();w.menu=null}else D.cloud=true}
   if(id==='autosave')D.auto=!D.auto;
   const st={'st-h1':'h1','st-h2':'h2','st-n':'n','st-ns':'n','st-t':'n'}[id];
   if(st){const t=TG(D);if(t.length)t.forEach(k=>{if(k!=='title')D.style[k]=st});else no('Nothing is highlighted, so there is nothing to change here.')}
@@ -1244,6 +1250,7 @@ function act(ev){
   if(id==='pagebreak'){if(D.brk){}else if(D.caret==='rh'){D.brk=true;w.focusSel='.pbm'}else no('First click at the start of the <b>Reference List</b> heading.')}
   if(id==='sort'&&!D.sel.includes('refs')){w.dlg=null;no('Select the references first.')}
   if(id==='sortok'&&D.sel.includes('refs')){D.order=[0,1,2];D.sorted=true}
+  if(/^mc2-[A-D]$/.test(id)){const L=id.slice(4);if(L==='C')D.mc2ok=true;else{if(!D.mc2bad.includes(L))D.mc2bad.push(L);no({A:'Not quite. AU Harvard needs a comma after the initial and a full stop after the year: Bandura, A., (1997). The book title also goes in italics with capital letters for the main words.',B:'Not quite. AU Harvard uses the initial only, puts the year in brackets, and ends with Place: Publisher.',D:'Not quite. AU Harvard starts with the author\'s surname and initial, then the year in brackets.'}[L]+' Try again.');w.streak++;wrongOnce()}}
   if(/^mc-[A-D]$/.test(id)){const L=id.slice(3);if(L==='C'){D.mcok=true;if(web){D.order=[0,1,2];D.sorted=true}}else{if(!D.mcbad.includes(L))D.mcbad.push(L);no({A:'Not quite. That is how numbered styles work, not Harvard.',B:'Not quite. The year does not decide the order in Harvard.',D:'Not quite. All types of source go in one list together.'}[L]+' Try again.');w.streak++;wrongOnce()}}
   if(id==='pic-dev'&&D.caret!=='imgslot'&&!D.img){w.dlg=null;no('First click where the picture should go.')}
   if(/^pf-/.test(id))D.pickf=id;
@@ -1300,8 +1307,8 @@ function cmd(_w,id,el){
 
 /* ---------- shortcuts finale ---------- */
 const SC={
- win:{n:'Windows',k:'Desktop Word on a Windows computer',l:[['Save','Ctrl+S'],['Undo','Ctrl+Z'],['Redo','Ctrl+Y'],['Select all','Ctrl+A'],['Copy / Cut / Paste','Ctrl+C / Ctrl+X / Ctrl+V'],['Bold','Ctrl+B'],['Italic (for <i>et al.</i>)','Ctrl+I'],['Page break','Ctrl+Enter'],['Single spacing','Ctrl+1'],['Double spacing','Ctrl+2'],['Hanging indent','Ctrl+T'],['Heading 1','Ctrl+Alt+1'],['Heading 2','Ctrl+Alt+2'],['Normal text style','Ctrl+Shift+N'],['Find','Ctrl+F'],['Insert a link','Ctrl+K'],['Print','Ctrl+P'],['Check spelling (Editor)','F7']]},
- mac:{n:'MacBook',k:'Desktop Word on a Mac',l:[['Save','Cmd+S'],['Undo','Cmd+Z'],['Redo','Cmd+Y'],['Select all','Cmd+A'],['Copy / Cut / Paste','Cmd+C / Cmd+X / Cmd+V'],['Bold','Cmd+B'],['Italic (for <i>et al.</i>)','Cmd+I'],['Page break','Cmd+Return'],['Single spacing','Cmd+1'],['Double spacing','Cmd+2'],['Hanging indent','Cmd+T'],['Heading 1','Cmd+Option+1'],['Heading 2','Cmd+Option+2'],['Normal text style','Cmd+Shift+N'],['Find','Cmd+F'],['Insert a link','Cmd+K'],['Print','Cmd+P'],['Check spelling and grammar','Cmd+Option+L']]},
+ win:{n:'Windows',k:'Desktop Word on a Windows computer',l:[['Save','Ctrl+S'],['Undo','Ctrl+Z'],['Redo','Ctrl+Y'],['Select all','Ctrl+A'],['Copy / Cut / Paste','Ctrl+C / Ctrl+X / Ctrl+V'],['Bold','Ctrl+B'],['Italic (for <i>et al.</i>)','Ctrl+I'],['Page break','Ctrl+Enter'],['Single spacing','Ctrl+1'],['1.5 line spacing','Ctrl+5'],['Heading 1','Ctrl+Alt+1'],['Heading 2','Ctrl+Alt+2'],['Normal text style','Ctrl+Shift+N'],['Find','Ctrl+F'],['Insert a link','Ctrl+K'],['Print','Ctrl+P'],['Check spelling (Editor)','F7']]},
+ mac:{n:'MacBook',k:'Desktop Word on a Mac',l:[['Save','Cmd+S'],['Undo','Cmd+Z'],['Redo','Cmd+Y'],['Select all','Cmd+A'],['Copy / Cut / Paste','Cmd+C / Cmd+X / Cmd+V'],['Bold','Cmd+B'],['Italic (for <i>et al.</i>)','Cmd+I'],['Page break','Cmd+Return'],['Single spacing','Cmd+1'],['1.5 line spacing','Cmd+5'],['Heading 1','Cmd+Option+1'],['Heading 2','Cmd+Option+2'],['Normal text style','Cmd+Shift+N'],['Find','Cmd+F'],['Insert a link','Cmd+K'],['Print','Cmd+P'],['Check spelling and grammar','Cmd+Option+L']]},
  web:{n:'Word for the web',k:'Word in your browser. On a Mac, use Cmd in place of Ctrl.',l:[['Save','Not needed: it saves automatically'],['Undo','Ctrl+Z'],['Redo','Ctrl+Y'],['Select all','Ctrl+A'],['Copy / Cut / Paste','Ctrl+C / Ctrl+X / Ctrl+V'],['Bold','Ctrl+B'],['Italic (for <i>et al.</i>)','Ctrl+I'],['Underline','Ctrl+U'],['Align left / centre / right','Ctrl+L / Ctrl+E / Ctrl+R'],['Bulleted list','Ctrl+. (full stop)'],['Find','Ctrl+F'],['Insert a link','Ctrl+K'],['Print','Ctrl+P'],['Next spelling mistake','Alt+F7']]}
 };
 let scTab=null,scAnim=false;
@@ -1379,12 +1386,12 @@ W.addEventListener('click',e=>{
  const sb=e.target.closest('[data-spinbtn]');if(sb){e.preventDefault();const inp=sb.parentNode.parentNode.querySelector('input');const unit=/cm/.test(inp.value)?'cm':/"/.test(inp.value)?'in':'pt';const v=spinStep(parseFloat(inp.value)||0,+sb.dataset.d,unit);inp.value=v+(unit==='cm'?' cm':unit==='in'?'"':' pt');fire(w,{kind:'spin',id:sb.dataset.spinbtn,v});return}
  const ds=e.target.closest('[data-dspin]');if(ds){e.preventDefault();const inp=ds.parentNode.parentNode.querySelector('input');const unit=(inp.value.match(/[a-z"]+$/i)||[''])[0];const v=spinStep(parseFloat(inp.value)||0,+ds.dataset.d,unit);inp.value=v+(unit?(unit==='"'?'"':' '+unit):'');return}
  const t=e.target.closest('[data-tab]');
- if(t){w.menu=null;w.fly=false;w.flyMove=false;w.fb='';w.fbk='';w.tab=t.dataset.tab;w.view=w.tab==='File'?'back':'doc';if(w.tab!=='File')w.bsel=null;fire(w,{kind:'tab',id:'tab:'+w.tab});if(phase!=='play')render();return}
+ if(t){const wasFly=w.fly;w.menu=null;w.fly=false;w.flyMove=false;w.fb='';w.fbk='';w.tab=t.dataset.tab;w.view=w.tab==='File'?'back':'doc';if(w.tab!=='File')w.bsel=null;fire(w,{kind:'tab',id:'tab:'+w.tab});if(wasFly&&moveWarn())render();if(phase!=='play')render();return}
  const c=e.target.closest('[data-cmd]');
  if(c){e.preventDefault();if(phase!=='play'){w.menu=null;if(MENUS[c.dataset.cmd]){const r=c.getBoundingClientRect(),q=W.getBoundingClientRect();w.menu={id:c.dataset.cmd,x:Math.max(4,Math.min(r.left-q.left,q.width-300)),y:r.bottom-q.top+2}}render();return}cmd(w,c.dataset.cmd,c);return}
  if(e.target.closest('input,select,label,.dlgbg,.fly'))return;
  if(w.menu){w.menu=null;render();return}
- if(w.fly){w.fly=false;w.flyMove=false;render();return}
+ if(w.fly){w.fly=false;w.flyMove=false;moveWarn();render();return}
  if(e.target.closest('.sheet')){const r=e.target.closest('[data-ref]');fire(w,{kind:'doc',ref:r?r.dataset.ref:null,body:!e.target.closest('.ftr')})}
 });
 MP.addEventListener('click',e=>{
@@ -1420,7 +1427,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&k==='e'){e.preventDefault();cmd(w,'ac',W);return}
  if(mod&&k==='s'){e.preventDefault();cmd(w,'save',W);return}
  if(mod&&k==='a'&&!e.target.matches('input')){e.preventDefault();return}
- if(e.key==='Escape'&&(w.menu||w.dlg||w.fly)){w.menu=null;w.dlg=null;w.fly=false;w.flyMove=false;render()}
+ if(e.key==='Escape'&&(w.menu||w.dlg||w.fly)){const wf=w.fly;w.menu=null;w.dlg=null;w.fly=false;w.flyMove=false;if(wf)moveWarn();render()}
 });
 
 /* ---------- start screen ---------- */
@@ -1431,7 +1438,7 @@ const toTop=()=>{const go=()=>{try{window.scrollTo({top:0,left:0,behavior:'insta
 ST.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;ver=b.dataset.start;S.ver=ver;save();ST.hidden=true;verUI();startMission(S.mi||0);toTop();toast('Practising in '+vname(ver))});
 
 /* ---------- checklist ---------- */
-const CL=['My file is saved in a folder for this module in my Arden OneDrive, with a clear name','AutoSave is on (desktop) or I can see the saved cloud tick (web)','I used the PFUS Workbook template from iLearn (recommended), with my details filled in','Part 1, Part 2 and Reference List use Heading 1, and sub-headings use Heading 2','My headings are bold and look the same throughout','My table of contents is inserted and up to date','Line spacing and paragraph spacing are the same all the way through','Page numbers are in the footer on every page','Part 1 includes my photos (up to 3)','Part 2 Step 1 has my 4 library screenshots, each with a description','My Reference List starts on a new page using a page break','My references are A to Z by surname, with a hanging indent','Every et al. in my writing is in italics','I checked the body word count of Part 1 and Part 2 without headings and references','I removed any highlighting, comments and DRAFT watermarks','I ran Editor (English U.K.) and used Read Aloud to proofread'];
+const CL=['My file is saved in a folder for this module in my Arden OneDrive, with a clear name','AutoSave is on (desktop) or I can see the saved cloud tick (web)','I used the PFUS Workbook template from iLearn (recommended), with my details filled in','Part 1, Part 2 and Reference List use Heading 1, and sub-headings use Heading 2','My headings are bold and look the same throughout','My table of contents is inserted and up to date','Line spacing (1.5) and paragraph spacing are the same all the way through','Page numbers are in the footer on every page','Part 1 includes my photos (up to 3)','Part 2 Step 1 has my 4 library screenshots, each with a description','My Reference List starts on a new page using a page break','My references are A to Z by surname and match the AU Harvard guide','Every et al. in my writing is in italics','I checked the body word count of Part 1 and Part 2 without headings and references','I removed any highlighting, comments and DRAFT watermarks','I ran Editor (English U.K.) and used Read Aloud to proofread'];
 const drawChk=()=>{$('#chk').innerHTML=CL.map((c,i)=>`<li><label><input type="checkbox" id="chk${i}" ${S.chk[i]?'checked':''}><span>${c}</span></label></li>`).join('');const n=CL.filter((c,i)=>S.chk[i]).length;$('#chkCount').innerHTML=`<b>${n}</b> of ${CL.length} done${n===CL.length?'. Ready to submit!':''}`};
 $('#chk').addEventListener('change',e=>{const i=+e.target.id.slice(3);S.chk[i]=e.target.checked;save();drawChk();if(phase==='final')renderTask();if(CL.every((c,k)=>S.chk[k])){fireworks();toast('Checklist complete. Good luck with your submission!')}});
 drawChk();
